@@ -1,0 +1,980 @@
+
+A
+Project Report on
+
+MEDISCRIPT
+BTech-IT, Sem VI
+
+
+
+Prepared By: 
+Patel Krish (IT-087) 
+Patel Prem (IT-088)
+
+
+
+
+Guided By: Prof. Sunil K Vithlani
+Dept. of Information Technology
+
+
+
+
+Department of Information Technology Faculty of technology,
+Dharmsinh Desai University College road, Nadiad- 387001
+
+April, 2026
+
+
+CANDIDATE’S DECLARATION
+
+
+We declare that 6th semester report entitled “ MediScript ” is our own work conducted under the supervision of the guide Prof. Sunil K Vithlani .
+
+We further declare that to the best of our knowledge the report for B.Tech. VI semester does not contain part of the work which has been submitted either in this or any other university without proper citation.
+
+
+
+
+
+
+Candidate’s Signature 
+Patel Krish Vipulbhai
+Student ID:22ITUOS008
+
+Candidate’s Signature 
+Patel PremBharatkumar
+Student ID:22ITUOS082
+
+
+
+
+DHARMSINH DESAI UNIVERSITY
+NADIAD-387001, GUJARAT
+
+CERTIFICATE
+
+This is to certify that the project carried out in the subject of Project-I, entitled “Game Vault” and recorded in this report is a bonafide report of work of
+Patel Krish Vipulbhai    Roll No. IT087 ID No: 22ITUOS008
+Patel Prem Bharatkumar Roll No. IT106 ID No: 22ITUOS082 of Department of Information Technology, semester VI.
+They were involved in Project work during academic year 2025 -2026.
+
+
+Assistant Prof. Sunil K Vithlani (Project Guide),
+Department of Information Technology, Faculty of Technology,
+Dharmsinh Desai University, Nadiad
+
+
+
+Prof. (Dr.) V. K. Dabhi
+Head , Department of Information Technology, Faculty of Technology,
+Dharmsinh Desai University, Nadiad Date:
+
+
+
+ACKNOWLEDGEMENT
+
+We would like to express our sincere gratitude to Dharmsinh Desai University (DDU) and the Department of Information Technology for providing us with the opportunity to work on this project, MediScript. This project has been a valuable learning experience, allowing us to apply our technical skills and gain practical insights into web development.
+
+We are especially thankful to our respected Head of Department, Prof. (Dr.) V. K. Dabhi, for creating a positive and growth-oriented academic environment. His leadership and vision have continuously motivated us to strive for excellence in both academic and practical pursuits.
+
+We extend our heartfelt appreciation to our guide, Prof. Sunil K. Vithlani, for his constant support, valuable guidance, and encouragement throughout the development of this project. His insightful suggestions and expertise have been instrumental in shaping the functionality and implementation of the system.
+
+
+
+
+
+PATEL KRISH VIPULBHAI(IT087)
+PATEL PREM BHARATKUMAR(IT088)
+
+TABLE OF CONTENTS
+
+
+
+
+
+DETAILS OF CHAPTERS
+
+
+MediScript is a web-based hospital management system designed to digitize and streamline hospital operations. The system allows patients to book appointments, doctors to create digital prescriptions, receptionists to manage appointment flow, and pharmacists to generate medicine bills. The system also integrates automated WhatsApp reminders for appointments and sends pharmacy bill PDFs directly to patients.
+
+
+
+
+
+
+
+
+
+Chapter 1: INTRODUCTION
+
+
+Project Details
+
+MediScript is a full-stack web application. It is a full digital system for hospitals
+that manages everything — from booking appointments online, to writing digital
+prescriptions, issuing medicines, generating bills, and even sending WhatsApp
+notifications to patients (both appointment reminders and pharmacy bills).
+
+Think of it like the digital brain of a hospital — all roles (patients, doctors,
+receptionists, pharmacists) all connected in one system.
+
+The website is developed using:
+Frontend: React.js
+Backend: Node.js, Express.js, Multer, bcrypt
+Database: MySQL
+Other Tools: whatsapp-web.js, pdfkit, qrcode-terminal, npm
+
+PURPOSE
+
+The purpose of this project is to create an e-commerce platform where users can browse, purchase, and download video games securely and conveniently. The platform aims to enhance the gaming experience by providing a user-friendly interface, secure transactions, and efficient game distribution.
+
+Key Objectives
+Convenient Game Access
+Allow users to buy and download games anytime from anywhere.
+Provide a centralized digital library for purchased games.
+
+Secure & Efficient Transactions
+Enable secure payments through multiple payment gateways.
+Ensure data protection and user privacy.
+
+
+
+
+
+
+Enhanced User Experience
+Offer a seamless and engaging browsing experience.
+Allow users to read game reviews, watch trailers, and compare games.
+
+Game Distribution & Sales Management
+Help developers and publishers sell their games digitally.
+Provide an admin dashboard for managing sales, discounts, and promotions.
+
+Community Engagement
+Enable user ratings, reviews, and recommendations.
+Implement a wishlist feature for future purchases.
+
+This project ultimately aims to create a one-stop solution for gamers to discover, purchase, and enjoy their favourite games while ensuring a smooth and secure transaction experience.
+
+SCOPE
+
+The project is designed to support game developers and gamers in managing game deals efficiently. The website offers:
+User Features
+
+User Registration & Authentication: Sign up and Login.
+Game Browsing & Search: Categorized game listings (e.g., Action, RPG).
+Cart & Checkout System: Add games to cart and proceed to checkout.
+Payment: Payment via Netbanking, credit cards or debit cards
+
+Admin Features
+
+Game Management : Add, edit, and remove games.
+Discounts & Promotions : Set discounts and promotional campaigns.
+
+Objectives
+
+The primary objective of this project is to create a secure and user-friendly online platform for purchasing and downloading digital games. The website aims to enhance the gaming experience by providing a seamless and efficient marketplace for gamers and developers.
+
+
+
+
+
+Technology and Literature Review
+
+This project leverages modern web technologies to ensure a scalable, secure, and high- performance application.
+
+Frontend (React): Used for building a dynamic and responsive user interface.
+Backend (Node JS): Provides a secure, scalable, and efficient backend service.
+Database (MongoDB): ANoSQL database used to store event details, user profiles, bids, and chat messages.
+Cloudinary: Used for storing and managing event images.
+Razorpay: Atrusted payment gateway integrated for secure transactions.
+The rapid growth of the gaming industry has led to a significant shift from physical game distribution to digital game purchases. Platforms like Steam, Epic Games Store, and PlayStation Store have revolutionized how gamers access and buy games, eliminating the need for physical discs and allowing instant downloads (Kumar et al., 2021).
+Research indicates that the ease of access and frequent digital discounts contribute to the increasing preference for online game purchases over traditional retail
+Overall, existing literature supports the development of an online game purchase platform that integrates secure payment systems, personalized recommendations, and an engaging user interface to maximize user satisfaction and business success. Emerging trends such as blockchain-based ownership and cloud gaming may also influence the future direction of such platforms.
+
+Chapter 2: PROJECT MANAGEMENT
+FEASIBILITY STUDY
+
+A feasibility study helps determine whether the online game purchase website is viable in terms of technical, economic, legal, operational, and scheduling aspects. Below is an in-depth analysis:
+
+Technical Feasibility
+
+The project is technically feasible as it utilizes well-established technologies, including:
+Frontend: React.js for a dynamic and user-friendly interface.
+Backend: Spring Boot for efficient API handling and server-side logic.
+Database: MongoDB for scalable and flexible data storage.
+Authentication & Security: JWT for secure login and user authentication.
+Payment Gateway: Razorpay for secure payment processing.
+
+Time Schedule Feasibility
+
+The project is designed to be developed in multiple phases, ensuring proper implementation within a reasonable timeline. Given the complexity of features like game purchasing, community page, contact using email and payment processing, the estimated development time is structured into:
+Phase 1: Authentication, user registration, and profile management.
+Phase 2: Add features to buy game or to add it into cart.
+Phase 3: Community page integration, contact using email, and payment gateway setup.
+Phase 4: Testing, bug fixes, and deployment.
+
+Operational Feasibility
+
+The operational feasibility of the gaming store website is highly favorable, considering the ease of use, maintenance, and business viability. The platform will provide a user- friendly experience for customers, allowing them to browse and purchase games and gaming gear effortlessly. A simple navigation structure, a responsive design, and an intuitive checkout process will ensure smooth usability across different devices.
+Additionally, a dedicated admin dashboard will enable store administrators to efficiently manage product listings, orders, and community interactions.
+
+
+
+
+
+
+Implementation Feasibility
+
+The development of this gaming store website is highly feasible using modern web technologies and cloud infrastructure. The project can be built using React.js or Vue.js for a dynamic and responsive frontend, while Spring Boot (Java) or Node.js with Express can handle the backend logic. A relational database like MySQL or PostgreSQL will store structured data, while MongoDB can be an alternative for flexible storage needs.
+
+Project Planning
+
+Project Development Approach and Justification
+
+The project follows an incremental development approach, ensuring that different system components are built and tested in structured phases. This approach allows for:
+Early identification and resolution of issues.
+Continuous user feedback and iterative improvements.
+Gradual integration of complex functionalities without overwhelming the system.
+The development process was structured section-wise, meaning each core module was developed and tested independently before being integrated into the overall system. This ensured smooth progress and efficient debugging. Throughout the project, valuable feedback from faculty members, peers in refining features and improving system performance.
+
+
+Project Plan
+
+The development plan includes the following key steps:
+Requirement Gathering – Understanding user needs and defining system features.
+UI/UX Design – Designing an intuitive and interactive user interface.
+Backend Development – Setting up authentication, database, and APIs.
+Frontend Development – Implementing game purchase, gear purchase, and cart features.
+Integration – Community page, emails, and payment gateways.
+Testing & Debugging – Ensuring system stability and performance.
+Deployment & Maintenance – Deploying the system and making ongoing
+
+
+
+
+
+
+improvements.
+
+
+Milestones and Deliverables
+
+Table 2.1 : Milestones and Deliverables
+
+Roles and Responsibilities
+
+Each team member is assigned specific responsibilities to ensure smooth development:
+Table 2.2 : Roles and Responsibilities
+
+Group Dependencies
+
+The successful completion of the project depends on the collaboration between different development teams. Key dependencies include:
+Frontend & Backend Integration – APIs must be developed before the frontend
+
+
+
+
+
+
+can fetch event data.
+Database & Authentication – MongoDB and JWT-based authentication must be implemented before user registration/login.
+Payment Gateway & Auction System – Razorpay integration is necessary before enabling payments for successful purchasing.
+
+Project Scheduling
+
+
+Table 2.3 : Project Scheduling
+
+CHAPTER 3: SYSTEM REQUIREMENTS STUDY
+
+STUDY OF CURRENT SYSTEM
+
+Several well-known platforms provide digital game purchasing services, including:
+
+ Steam – The largest digital game store with community features and game recommendations.
+ Epic Games Store – Offers exclusive game deals and free game promotions.
+ PlayStation Store / Xbox Store – Console-based marketplaces with game purchases and subscriptions.
+
+
+PROBLEMS AND WEAKNESSES OF CURRENT SYSTEM
+
+High Platform Fees
+Platforms like Steam and PlayStation Store charge up to 30% commission per game sale.
+Developers lose a significant portion of revenue, making it difficult for indie developers to thrive.
+Lack of Cross-Platform Support
+
+Some platforms focus on specific ecosystems (PlayStation Store for Sony, Xbox Store for Microsoft).
+Gamers must buy the same game separately for different platforms.
+Poor Refund and Customer Support Policies
+
+Refund policies vary across platforms, with some offering strict refund conditions (e.g., Steam only allows refunds if played for less than 2 hours).
+Customer support response times are slow in many cases.
+
+
+
+
+USER CHARACTERISTICS
+
+Age Group
+Teenagers (13-18 years) → Prefer free-to-play and multiplayer games.
+
+Young Adults (19-30 years) → Most active buyers, interested in new releases and indie games.
+Adults (31-45 years) → Purchase games less frequently, but spend more on premium editions.
+Gaming Preferences
+
+Casual Gamers → Play occasionally, prefer discounts and bundle deals.
+
+Hardcore Gamers → Buy the latest releases, interested in high-performance gaming.
+Retro Gamers → Prefer older titles, interested in DRM-free games.
+HARDWARE AND SOFTWARE REQUIREMENTS
+
+Hardware Requirements:
+Processor: Intel Core i5 (or equivalent) and above
+RAM: Minimum 4GB (Recommended 8GB)
+Storage: At least 20GB of free disk space
+Internet Connection: Required for online operations(5 mbps)
+
+Software Requirements:
+Backend: Spring Boot (Java), MongoDB
+Frontend: React.js
+Development Tools:
+Visual Studio Code (for frontend development)
+IntelliJ IDEA(for backend development)
+Operating System: Windows 10/11, Linux (Ubuntu), or macOS
+
+
+
+
+CONSTRAINTS
+
+Technical Constraints
+
+These limitations are related to the technology, infrastructure, and system performance.
+The website requires a stable internet connection for purchases, downloads, and user authentication.
+The system should handle high traffic loads, especially during sales or new game releases.
+Hosting game files requires large storage, which increases server costs.
+
+Third-party APIs (e.g., Payment Gateway, Game License Activation) may have
+rate limits that slow down transactions.
+
+Business Constraints
+
+These are limitations related to financial, legal, and operational aspects of the business.
+Some game publishers demand low commission rates, affecting profit margins.
+Strict refund rules must be enforced to prevent fraudulent refunds.
+Some regions may lack support for PayPal, Stripe, or other payment options.
+
+Security Constraints
+
+Security limitations impact the protection of user data, transactions, and intellectual property.
+Risks of hacking, data breaches, and DDoS attacks.
+Ensuring that purchased games cannot be illegally shared.
+Risk of stolen credit cards being used for purchases.
+
+Performance Constraints
+These constraints affect the speed, responsiveness, and overall user experience.
+The website must load within 3 seconds to reduce bounce rates.
+Queries should execute within milliseconds to handle high traffic efficiently.
+Users expect high-speed game downloads, requiring optimized server bandwidth.
+
+
+
+
+
+
+Development Constraints
+
+These limitations affect the design, coding, and deployment of the website.
+
+Development must be completed within a set timeline, limiting features in the first release.
+Limited budget for high-end servers, premium APIs, and marketing.
+Dependence on external payment gateways, game distributors, and cloud services.
+The website must work flawlessly on Chrome, Firefox, Edge, and Safari.
+
+
+Assumptions and Dependencies
+
+The Online Game Purchase Website operates under key assumptions, including users having stable internet and compatible devices, secure payment gateways like PayPal and Stripe, and game publishers agreeing to list their titles. The platform is expected to support multiple payment options, enforce security measures like SSL encryption and 2FA, and comply with legal regulations such as GDPR and PCI DSS. Cloud hosting and CDN services will ensure fast and reliable access to games.
+The project depends on external technologies and services, including web hosting (AWS, Google Cloud), databases (MySQL, PostgreSQL), authentication (Firebase, JWT), and secure payment gateways. Partnerships with game developers, adherence to regulatory standards, and strong marketing efforts are crucial for success. Any disruption in these dependencies, such as third-party service failures or legal restrictions, could impact platform performance. Effective risk management will help ensure a smooth and secure gaming	experience
+
+CHAPTER 4: SYSTEMANALYSIS
+REQUIREMENTS OF NEW SYSTEM (SRS)
+
+
+FUNCTIONAL REQUIREMENTS
+
+R1: UserAuthentication R1.1: Registration Input:
+User details (name, email, password).
+Optional: profile picture, phone number. Processing:
+Validate email format and password strength.
+Store user credentials securely in MongoDB.
+Send OTP verification via email.
+Activate account upon successful verification.
+Output:
+Success message upon successful registration.
+Error message if email already exists or input is invalid. R1.2: Login
+Input:
+Email and password.
+Processing:
+Authenticate credentials against stored data.
+Generate JWT token for session management.
+Implement security measures (e.g., lockout after failed attempts).
+Output:
+Access granted with valid session token.
+Error message for invalid credentials.
+
+
+
+
+
+
+R2: Game & Gear purchase Input:
+Game details (game name, description, price, images). Processing:
+Validate input fields.
+Store event details in MongoDB.
+Upload event images to Cloudinary. Output:
+Game successfully added.
+Error message if fails.
+
+R3: Community Page Input:
+Post of upcoming games
+
+
+Processing:
+Update the page in real-time.
+
+
+Output:
+Bid placed successfully message.
+Error message if bid is invalid.
+
+R4: Payment Processing Input:
+Game Buyers clicks "Pay Now" button.
+Processing:
+Secure payment processing through Razorpay.
+Update payment status in the database.
+Send email confirmation and invoice to the gamer.
+Output:
+Payment successful message.
+Error message if payment fails.
+
+
+
+
+
+
+R4: Email Contact Input:
+System triggers email notification for Invoice.
+
+
+Processing:
+Send automated emails for Invoice and contact page.
+Output:
+Email delivered successfully.
+Error message if delivery fails.
+R5: Profile Management
+The Profile Management module allows users to manage their personal and professional details, update profile pictures, and link social media accounts. It also ensures that users can efficiently track their purchased game and initiate community page communication.
+
+R5.1: View & Edit User Profile
+Input:
+User requests to view their profile details.
+User chooses to edit details such as phone number and social media accounts. Processing:
+Fetch stored profile data from MongoDB.
+Allow users to modify editable fields while keeping existing values intact.
+Validate new data entered before updating the profile.
+Output:
+Display user profile with updated details.
+Show clickable social media icons that redirect to linked accounts.
+Error message: If profile data retrieval fails.
+
+R5.2: Community Page
+Input:
+Posting Content: Users enter a title, post content, and optionally upload images.
+
+Commenting on Posts: Users type comments to engage in discussions.
+
+Liking & Reacting: Users can like or react to posts and comments.
+
+
+Processing:
+
+Post Creation:
+Validate user input (check for empty fields, profanity filtering).
+
+Store post data (title, content, user ID, timestamp) in the database.
+
+Comment Management:
+
+Validate and store user comments linked to posts.
+
+Like & Reaction Handling:
+
+Update post like count in the database.
+
+Output:
+Posts & Comments Display:
+
+Successfully created posts appear on the community page.
+
+User comments appear under the respective posts.
+
+Likes & Reactions Update:
+
+Like counts update in real-time when users react.
+
+
+
+Error Messages & Feedback:
+
+Notify users of missing inputs, banned words, or errors during submission.
+
+
+NON-FUNCTIONAL REQUIREMENTS
+Processing:
+
+Optimize database queries for fast product search & retrieval.
+
+Implement caching (Redis) for frequently accessed product pages.
+
+Use CDN (Content Delivery Network) to serve images & assets quickly.
+Output:
+
+Website loads within 2 seconds for smooth browsing.
+
+
+
+
+Handles high traffic (1000+ users simultaneously) without slowdowns.
+
+Products, cart updates, and checkout process work in real-time. R6: Security
+Processing:
+Implement JWT authentication for secure API access.
+Encrypt sensitive data like passwords using bcrypt. Output:
+Data is secure from unauthorized access.
+
+HARDWARE & SOFTWARE REQUIREMENTS
+
+R7: Hardware Requirements Input:
+System setup with appropriate specifications.
+Processing:
+Ensure hardware can handle high-traffic loads.
+Output:
+Smooth system performance.
+
+Table 4.1 : Hardware Specification
+
+
+
+
+R8: Software Requirements
+
+Table 4.2 : Software Requirements
+
+
+
+
+FEATURES OF NEW SYSTEM
+
+The Online Game Purchase Website will provide a set of features aimed at enhancing user experience, ensuring smooth transactions, and supporting the operational needs of the platform. Below are the key features:
+
+User Account Management
+User Registration & Login: Users can create an account using their email or social media accounts and securely log in with a password or two-factor authentication (2FA).
+Profile Management: Users can update personal details, preferences, and account settings.
+Purchase History: View past game purchases, receipts, and download history.
+Wishlist: Save games to a wishlist for future purchase consideration.
+
+Game Search and Filters
+Search Functionality: Users can search for games by title, genre, publisher, or platform.
+Filter Options: Filters by price, rating, release date, genre, or platform (PC, PS, Xbox, etc.).
+
+
+
+
+
+
+Game Sorting: Sort games based on popularity, ratings, or newest releases.
+
+Product Page and Game Details
+Detailed Game Information: Each game listing will have a description, trailer, system requirements, gameplay images, and reviews.
+Demo or Trial Versions: Availability of free demos or trials for selected games.
+Reviews & Ratings: Users can view and submit reviews, ratings, and feedback.
+
+Secure Payment and Transaction Processing
+Multiple Payment Methods: Support for credit/debit cards, PayPal, and other regional payment systems like Razorpay.
+Secure Payment Gateway: Payment processing will be encrypted, using SSL and PCI DSS-compliant systems.
+Order Confirmation: After successful transactions, users receive email confirmations with details like game title, price, and estimated download time.
+Refund & Cancellation: Users can request refunds or cancellations under specific conditions (if applicable).
+Game Download and License Management
+Instant Game Downloads: Purchased games will be available for immediate download or activation.
+License Key Generation: For DRM-protected games, users will receive unique license keys for activation.
+Download Resume: Ability to resume downloads if interrupted.
+
+User Reviews and Ratings
+Review Submission: Users can submit reviews, rate games, and provide feedback after purchase.
+Review Filtering: Display reviews by highest ratings, most helpful, or most recent.
+Community Engagement: Users can interact with other players' reviews through comments.
+
+
+
+
+
+
+
+
+Customer Support and Helpdesk
+Live Chat Support: Real-time assistance for troubleshooting issues with purchases or downloads.
+Ticketing System: Users can submit issues or requests and track their status.
+
+Knowledge Base: Access to FAQs, troubleshooting guides, and user manuals.
+
+Security and Data Protection
+Data Encryption: All user data, payment information, and personal details will be encrypted.
+Two-FactorAuthentication (2FA): Enhances account security during login.
+Fraud Detection: AI-based fraud detection to identify and prevent unauthorized transactions.
+
+
+CHAPTER 5: SYSTEM DESIGN
+
+
+Use Case Diagram
+
+Fig 5.1(Use-Case Diagram)
+
+
+
+
+
+
+
+Class Diagram
+
+Fig 5.2 (Class Diagram)
+
+
+
+
+
+
+
+Sequence Diagram
+For Game Purchase
+
+Fig 5.3.1(Sequence Diagram for Game Purchase)
+
+
+
+
+
+
+
+For Contact Us page
+
+
+
+
+Fig 5.3.2(Sequence Diagram for Contact us)
+
+
+
+
+
+
+
+
+For Community Page
+
+
+
+Fig 5.3.3(Sequence Diagram for Community Page)
+
+
+
+
+
+
+
+Activity Diagram
+
+Fig 5.5(Activity Diagram)
+
+CHAPTER 6: IMPLEMENTATION PLANNING
+
+
+Implementation planning outlines the steps necessary to build, test, and launch the Online Game Purchase Website successfully. It involves various stages, from initial development to final deployment, ensuring the website meets user needs, is scalable, secure, and functions smoothly.
+
+IMPLEMENTATION ENVIRONMENT
+
+The system is designed to function as a multi-user, web-based application with a
+Graphical User Interface (GUI) to enhance user experience.
+User Environment: Multi-user, web-based application accessible from different devices.
+Interface Type: GUI-based with an intuitive design for game purchase.
+Backend Technology: Spring Boot (Java) for API and authentication services.
+Frontend Technology: React.js for a dynamic and interactive user experience.
+Database: MongoDB for efficient data storage and retrieval.
+
+PROGRAM/MODULES SPECIFICATION
+
+The system is divided into multiple modules, ensuring separation of concerns and better maintainability. Below are the key modules:
+User Authentication Module
+Handles registration, login, password reset, and JWT-based authentication.
+
+Game Management Module
+Allows admin to add, update, and delete games.
+Buyers can buy the games.
+
+Payment Processing Module
+Integrates with a payment gateway for secure transactions.
+Generates payment confirmation and transaction receipts.
+
+Community Page Module
+Creates a dedicated community page for developers to post their upcoming games.
+
+IMPLEMENTATION PLANNING
+
+
+
+
+
+Supports text and image posts for developers and gamers.
+
+Profile Management Module
+Allows users to edit personal details, upload profile pictures, and link social media accounts.
+
+Contact & Email Module
+Sends email notifications for payments invoice and contact form.
+
+CODING STANDARDS
+To maintain consistency, efficiency, and readability in the codebase, the following coding standards are followed:
+Naming Conventions
+Variables and functions use camelCase (e.g., gameName, validateUser()).
+Architecture: Follows MVC (Model-View-Controller) for structured code management.
+Class names follow PascalCase (e.g., UserController).
+Constants use UPPER_CASE_WITH_UNDERSCORES (e.g.,
+MAX_PURCHASE_AMOUNT).
+Code Documentation
+Every function and class includes comments.
+Proper inline comments explaining complex logic.
+Error Handling
+Centralized exception handling using Spring Boot’s Global Exception Handling.
+Proper error messages and status codes for API responses.
+Security Best Practices
+JWT authentication for secure login sessions.
+Hashed passwords using bcrypt.
+Code Formatting
+Consistent indentation using 4 spaces per level.
+Proper spacing and line breaks to enhance readability.
+
+CHAPTER 7: TESTING
+
+
+Testing Plan
+Unit Testing (Backend APIs)
+UI Testing (Frontend)
+Integration Testing (API & Database)
+
+
+Testing Strategy
+Manual & Automated Testing for UI and API performance.
+Security Testing for authentication and role-based access.
+
+
+Testing Methods
+White Box Testing: Internal logic validation.
+Black Box Testing: Functional behavior testing.
+
+
+Test Cases
+
+
+Purpose
+Ensure system functionalities work as expected without errors.
+Required Input
+Test cases for login.
+Result
+Each function should return expected outputs (e.g., correct grading, valid user login).
+
+TESTING
+
+
+
+
+
+
+
+7.5 Testing Types:
+
+Table 7.1 : Testing Style
+
+CHAPTER 8: USER MANUAL
+
+
+Getting Started
+1. Login/Register: Users can log in using their credentials. First-time users must register.
+Features & Navigation
+ForAdmin:
+Add Game: Admin able to add games.
+Manage Games: Edit or delete existing games.
+For Gamers:
+Buy Game: Gamers will able to buy games.
+View Game: Can see purchased games in library.
+Receive Notifications: Get alerts for new community posts.
+Troubleshooting & Support
+Forgot Password? Use the reset password option.
+Game Not Downloading? Check internet connection and browser compatibility.
+
+
+
+
+
+
+
+
+
+
+Signup Page
+
+
+
+
+
+
+
+Login Page
+
+
+
+
+
+
+
+
+
+Admin Dashboard
+
+
+
+
+
+
+
+
+
+
+
+
+Home Page
+
+
+
+
+Categorised Game
+
+
+
+
+
+
+
+
+
+Community Page
+
+
+
+
+
+Contact Us
+
+
+
+
+
+
+
+
+
+
+
+
+ViewCart
+
+
+
+CHAPTER 9: LIMITATION AND
+FUTURE ENHANCEMENT
+
+Limitations of the Current System
+
+The current system for purchasing online games may have several limitations that impact user experience, security, and scalability. Below are some key drawbacks:
+Limited Game Catalog – The current system may not offer a wide selection of games due to lack of partnerships with publishers or limited inventory management.
+Manual Payment Processing – Transactions may not be automated, leading to delays in payment verification and game delivery.
+Lack of Secure Transactions – The system may lack encryption and fraud detection, making it vulnerable to data breaches and unauthorized transactions.
+Slow Download Speeds – Without a Content Delivery Network (CDN), users may experience slow downloads, especially in high-traffic situations.
+Limited Search and Filtering Options – Users may struggle to find games efficiently due to the lack of advanced search and filtering features.
+No Personalized Recommendations – Users may not receive personalized game suggestions based on their interests or past purchases.
+
+Future Enhancements
+
+To improve the Online Game Purchase Website, future enhancements will focus on user experience, security, scalability, and new features. Below are key areas for future development:
+AI-Based Game Recommendations – Implement an AI-driven recommendation system that suggests games based on user preferences, purchase history, and browsing behavior.
+Cloud Gaming Integration – Enable users to stream games directly from the platform without downloading, reducing storage constraints.
+Multiplayer Community Features – Introduce forums, in-game chat, and friend lists to improve community engagement and multiplayer matchmaking.
+
+
+
+
+CHAPTER 10: CONCLUSIONAND DISCUSSION
+
+CONCLUSIONS AND FUTURE ENHANCEMENT
+
+The Online Game Purchase Website aims to revolutionize the way users buy and access digital games by providing a secure, user-friendly, and feature-rich platform. The system addresses current limitations by incorporating secure transactions, faster downloads, better search functionality, and responsive design.
+Future enhancements such as AI-based recommendations, cloud gaming, blockchain ownership, VR previews, and loyalty programs will further enhance user engagement and scalability. By continuously evolving with new technologies and user feedback, the platform can establish itself as a leading digital marketplace for gamers worldwide.
+
+
+Discussion
+
+Self-Analysis of Project Viabilities
+
+The Online Game Purchase Website is a highly viable project with strong potential in the digital gaming industry. From a technical standpoint, the platform is feasible, utilizing modern web technologies such as React, Node.js, Spring Boot, and MySQL, along with cloud hosting for scalability. Security measures like SSL encryption, two-factor authentication (2FA), and DRM protection ensure safe transactions and data integrity.
+Financially, the project has multiple revenue streams, including direct game sales, premium memberships, in-platform advertisements, and commission-based partnerships with developers. While the initial investment in development, cloud infrastructure, and marketing is substantial, the long-term profitability is promising due to relatively low operational costs.
+
+Problems Encountered and Possible Solutions
+
+During the development and implementation of the Online Game Purchase Website, several challenges may arise. Below are some key problems and their possible solutions:
+Security and Fraud Prevention:Online transactions are vulnerable to fraud, hacking, and data breaches. Unauthorized access to user data or financial transactions can lead to significant security risks.
+Solution: Implement SSL encryption, two-factor authentication (2FA), and fraud
+
+detection systems.
+
+
+
+
+Payment Gateway Integration Issues: Payment gateway failures, delayed transactions, or lack of support for multiple payment methods can lead to a poor user experience.
+Solution: Integrate multiple payment gateways (Stripe, PayPal, Razorpay) to provide users with alternative options. Conduct rigorous testing to ensure smooth transaction processing.
+
+Slow Download Speeds and Server Downtime: High traffic can lead to slow download speeds or website crashes, especially during peak sales events.
+Solution: Use Content Delivery Networks (CDN) for faster downloads and distribute server loads with cloud-based hosting (AWS, Google Cloud, Azure) to handle high traffic efficiently.
+
+Competition from Established Platforms: Competitors like Steam, Epic Games Store, and PlayStation Store dominate the market, making it difficult to attract users. Solution: Differentiate the platform by offering exclusive indie games, competitive pricing, personalized recommendations, and loyalty rewards. Strong marketing strategies, partnerships, and promotional campaigns can help gain traction.
+
+Customer Support and Refund Handling: Users may face issues with game activation, refunds, or technical problems, leading to dissatisfaction.
+Solution: Provide 24/7 live chat, ticketing support, and a self-help knowledge base. Automate refunds for eligible cases to improve efficiency.
+
+Summary of Project Work
+The Online Game Purchase Website is designed to provide a seamless and secure platform for users to buy and download digital games. The project covers requirement analysis, system design, development, testing, deployment, and future enhancements to ensure a robust and scalable solution.
+During development, various challenges such as security risks, payment gateway integration, server performance, and competition were identified. These were mitigated through SSL encryption, multi-payment support, cloud-based hosting, and AI-driven recommendations. The project also includes future enhancements such as cloud gaming, blockchain-based ownership, subscription models, and mobile app development to keep the platform competitive.
+
+
+
+
+In conclusion, the Online Game Purchase Website is a viable and scalable solution that meets industry standards and user expectations. With continuous improvements, strong
+security, and innovative features, the platform can establish itself as a reliable and efficient digital gaming marketplace.
+
+REFERENCES
+
+
+Spring Boot Documentation- https://spring.io/projects/spring-boot
+React.js Documentation– https://react.dev/
+MySQL Documentation– https://dev.mysql.com/doc/
