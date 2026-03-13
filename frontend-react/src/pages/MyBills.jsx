@@ -1,51 +1,66 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import API from '../api';
+/**
+ * Component: MyBills
+ * Description: Renders the MyBills UI and handles associated logic.
+ * Note: Formatted automatically.
+ */
+
+import React, { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import API from "../api";
 
 const MyBills = () => {
-    const { user } = useAuth();
-    const [bills, setBills] = useState([]);
-    const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
+  const [bills, setBills] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-    useEffect(() => {
-        if (user?.id) fetchMyBills();
-    }, [user]);
+  useEffect(() => {
+    if (user?.id) fetchMyBills();
+  }, [user]);
 
-    const fetchMyBills = async () => {
-        try {
-            const res = await API.post('/getPatientBills', { patient_id: user.id });
-            if (res.data.success) {
-                setBills(res.data.bills);
-            }
-        } catch (err) {
-            console.error("Failed to load bills", err);
-        } finally {
-            setLoading(false);
-        }
-    };
+  const fetchMyBills = async () => {
+    try {
+      const res = await API.post("/getPatientBills", { patient_id: user.id });
+      if (res.data.success) {
+        setBills(res.data.bills);
+      }
+    } catch (err) {
+      console.error("Failed to load bills", err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    const formatDate = (isoStr) => {
-        return new Date(isoStr).toLocaleDateString("en-IN", {
-            year: 'numeric', month: 'short', day: 'numeric',
-            hour: '2-digit', minute: '2-digit'
-        });
-    };
+  const formatDate = (isoStr) => {
+    return new Date(isoStr).toLocaleDateString("en-IN", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  };
 
-    /* ---- Open a clean, self-contained invoice in a new window and print it ---- */
-    const downloadInvoice = (bill) => {
-        let items = [];
-        try { items = JSON.parse(bill.items_json || '[]'); } catch (e) { }
+  /* ---- Open a clean, self-contained invoice in a new window and print it ---- */
+  const downloadInvoice = (bill) => {
+    let items = [];
+    try {
+      items = JSON.parse(bill.items_json || "[]");
+    } catch (e) {}
 
-        const itemRows = items.map((item) => `
+    const itemRows = items
+      .map(
+        (item) => `
             <tr>
-                <td>${item.name || '—'}</td>
-                <td style="text-align:center;">${item.duration || '—'} Days</td>
-                <td style="text-align:center;">${item.requiredPackets || '—'} pkt</td>
+                <td>${item.name || "—"}</td>
+                <td style="text-align:center;">${item.duration || "—"} Days</td>
+                <td style="text-align:center;">${item.requiredPackets || "—"} pkt</td>
                 <td style="text-align:right;font-weight:700;">Rs.${parseFloat(item.total || 0).toFixed(2)}</td>
-            </tr>`).join('');
+            </tr>`,
+      )
+      .join("");
 
-        const html = `<!DOCTYPE html>
+    const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -97,11 +112,11 @@ const MyBills = () => {
     <div class="info-grid">
         <div class="info-box">
             <div class="lbl">Billed To (Patient)</div>
-            <div class="val">${user?.name || 'Patient'}</div>
+            <div class="val">${user?.name || "Patient"}</div>
         </div>
         <div class="info-box">
             <div class="lbl">Issued By</div>
-            <div class="val">${bill.pharmacist_name || 'Pharmacist'}</div>
+            <div class="val">${bill.pharmacist_name || "Pharmacist"}</div>
             <div class="sub">MediScript Pharmacy</div>
         </div>
     </div>
@@ -136,102 +151,244 @@ const MyBills = () => {
 </body>
 </html>`;
 
-        const win = window.open('', '_blank');
-        win.document.write(html);
-        win.document.close();
-    };
+    const win = window.open("", "_blank");
+    win.document.write(html);
+    win.document.close();
+  };
 
-    return (
-        <>
-            <div className="header" style={{ background: '#2563eb' }}>
-                <div><i className="fas fa-file-invoice-dollar"></i> My Pharmacy Bills</div>
-                <div className="header-actions">
-                    <Link to="/patient-dashboard"><i className="fas fa-arrow-left"></i> Back</Link>
-                </div>
-            </div>
+  return (
+    <>
+      <div className="header" style={{ background: "#2563eb" }}>
+        <div>
+          <i className="fas fa-file-invoice-dollar"></i> My Pharmacy Bills
+        </div>
+        <div className="header-actions">
+          <Link to="/patient-dashboard">
+            <i className="fas fa-arrow-left"></i> Back
+          </Link>
+        </div>
+      </div>
 
-            <div className="container" style={{ maxWidth: '900px' }}>
-                {loading ? <p style={{ textAlign: 'center' }}>Loading your invoices...</p> : (
-                    <div style={{ display: 'grid', gap: '20px' }}>
-                        {bills.length === 0 ? (
-                            <div style={{ textAlign: 'center', padding: '60px', background: 'white', borderRadius: '16px' }}>
-                                <i className="fas fa-receipt" style={{ fontSize: '48px', color: '#e5e7eb', marginBottom: '15px' }}></i>
-                                <p style={{ color: '#6b7280', fontSize: '18px' }}>No bills found yet.</p>
-                            </div>
-                        ) : (
-                            bills.map(b => (
-                                <div key={b.id} style={{
-                                    background: 'white',
-                                    padding: '25px',
-                                    borderRadius: '16px',
-                                    boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)',
-                                    border: '1px solid #f3f4f6'
-                                }}>
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '20px' }}>
-                                        <div>
-                                            <div style={{ fontSize: '12px', fontWeight: '800', color: '#3b82f6', textTransform: 'uppercase' }}>Invoice #{b.id}</div>
-                                            <div style={{ fontSize: '14px', color: '#6b7280', marginTop: '4px' }}>Date: {formatDate(b.created_at)}</div>
-                                        </div>
-                                        <div style={{ textAlign: 'right' }}>
-                                            <div style={{ fontSize: '24px', fontWeight: '900', color: '#111827' }}>₹{b.total_amount}</div>
-                                            <div style={{ fontSize: '12px', color: '#059669', fontWeight: 'bold' }}>Payment: {b.payment_method}</div>
-                                        </div>
-                                    </div>
-
-                                    <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '15px' }}>
-                                        <thead>
-                                            <tr style={{ textAlign: 'left', borderBottom: '1px solid #e5e7eb' }}>
-                                                <th style={{ padding: '10px 0', fontSize: '12px', color: '#9ca3af' }}>Medicine</th>
-                                                <th style={{ padding: '10px 0', fontSize: '12px', color: '#9ca3af', textAlign: 'center' }}>Duration</th>
-                                                <th style={{ padding: '10px 0', fontSize: '12px', color: '#9ca3af', textAlign: 'right' }}>Amount</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            {JSON.parse(b.items_json).map((item, i) => (
-                                                <tr key={i} style={{ borderBottom: '1px solid #f9fafb' }}>
-                                                    <td style={{ padding: '10px 0', fontSize: '14px', fontWeight: '600' }}>{item.name}</td>
-                                                    <td style={{ padding: '10px 0', fontSize: '14px', textAlign: 'center' }}>{item.duration} Days</td>
-                                                    <td style={{ padding: '10px 0', fontSize: '14px', textAlign: 'right', fontWeight: '700' }}>₹{item.total}</td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-
-                                    <div style={{ background: '#f8fafc', padding: '12px', borderRadius: '8px', fontSize: '13px', color: '#64748b' }}>
-                                        <i className="fas fa-info-circle"></i> Issued by Pharmacist: <strong>{b.pharmacist_name}</strong>
-                                    </div>
-
-                                    <button
-                                        onClick={() => downloadInvoice(b)}
-                                        style={{
-                                            marginTop: '15px',
-                                            background: 'linear-gradient(135deg, #2563eb, #1d4ed8)',
-                                            border: 'none',
-                                            padding: '9px 18px',
-                                            borderRadius: '8px',
-                                            fontSize: '13px',
-                                            cursor: 'pointer',
-                                            display: 'inline-flex',
-                                            alignItems: 'center',
-                                            gap: '7px',
-                                            color: 'white',
-                                            fontWeight: '700',
-                                            boxShadow: '0 4px 8px rgba(37,99,235,0.3)',
-                                            transition: 'transform 0.15s'
-                                        }}
-                                        onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-1px)'}
-                                        onMouseLeave={e => e.currentTarget.style.transform = 'translateY(0)'}
-                                    >
-                                        <i className="fas fa-file-pdf"></i> Download Invoice
-                                    </button>
-                                </div>
-                            ))
-                        )}
+      <div className="container" style={{ maxWidth: "900px" }}>
+        {loading ? (
+          <p style={{ textAlign: "center" }}>Loading your invoices...</p>
+        ) : (
+          <div style={{ display: "grid", gap: "20px" }}>
+            {bills.length === 0 ? (
+              <div
+                style={{
+                  textAlign: "center",
+                  padding: "60px",
+                  background: "white",
+                  borderRadius: "16px",
+                }}
+              >
+                <i
+                  className="fas fa-receipt"
+                  style={{
+                    fontSize: "48px",
+                    color: "#e5e7eb",
+                    marginBottom: "15px",
+                  }}
+                ></i>
+                <p style={{ color: "#6b7280", fontSize: "18px" }}>
+                  No bills found yet.
+                </p>
+              </div>
+            ) : (
+              bills.map((b) => (
+                <div
+                  key={b.id}
+                  style={{
+                    background: "white",
+                    padding: "25px",
+                    borderRadius: "16px",
+                    boxShadow: "0 4px 6px -1px rgba(0,0,0,0.1)",
+                    border: "1px solid #f3f4f6",
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      marginBottom: "20px",
+                    }}
+                  >
+                    <div>
+                      <div
+                        style={{
+                          fontSize: "12px",
+                          fontWeight: "800",
+                          color: "#3b82f6",
+                          textTransform: "uppercase",
+                        }}
+                      >
+                        Invoice #{b.id}
+                      </div>
+                      <div
+                        style={{
+                          fontSize: "14px",
+                          color: "#6b7280",
+                          marginTop: "4px",
+                        }}
+                      >
+                        Date: {formatDate(b.created_at)}
+                      </div>
                     </div>
-                )}
-            </div>
-        </>
-    );
+                    <div style={{ textAlign: "right" }}>
+                      <div
+                        style={{
+                          fontSize: "24px",
+                          fontWeight: "900",
+                          color: "#111827",
+                        }}
+                      >
+                        ₹{b.total_amount}
+                      </div>
+                      <div
+                        style={{
+                          fontSize: "12px",
+                          color: "#059669",
+                          fontWeight: "bold",
+                        }}
+                      >
+                        Payment: {b.payment_method}
+                      </div>
+                    </div>
+                  </div>
+
+                  <table
+                    style={{
+                      width: "100%",
+                      borderCollapse: "collapse",
+                      marginBottom: "15px",
+                    }}
+                  >
+                    <thead>
+                      <tr
+                        style={{
+                          textAlign: "left",
+                          borderBottom: "1px solid #e5e7eb",
+                        }}
+                      >
+                        <th
+                          style={{
+                            padding: "10px 0",
+                            fontSize: "12px",
+                            color: "#9ca3af",
+                          }}
+                        >
+                          Medicine
+                        </th>
+                        <th
+                          style={{
+                            padding: "10px 0",
+                            fontSize: "12px",
+                            color: "#9ca3af",
+                            textAlign: "center",
+                          }}
+                        >
+                          Duration
+                        </th>
+                        <th
+                          style={{
+                            padding: "10px 0",
+                            fontSize: "12px",
+                            color: "#9ca3af",
+                            textAlign: "right",
+                          }}
+                        >
+                          Amount
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {JSON.parse(b.items_json).map((item, i) => (
+                        <tr
+                          key={i}
+                          style={{ borderBottom: "1px solid #f9fafb" }}
+                        >
+                          <td
+                            style={{
+                              padding: "10px 0",
+                              fontSize: "14px",
+                              fontWeight: "600",
+                            }}
+                          >
+                            {item.name}
+                          </td>
+                          <td
+                            style={{
+                              padding: "10px 0",
+                              fontSize: "14px",
+                              textAlign: "center",
+                            }}
+                          >
+                            {item.duration} Days
+                          </td>
+                          <td
+                            style={{
+                              padding: "10px 0",
+                              fontSize: "14px",
+                              textAlign: "right",
+                              fontWeight: "700",
+                            }}
+                          >
+                            ₹{item.total}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+
+                  <div
+                    style={{
+                      background: "#f8fafc",
+                      padding: "12px",
+                      borderRadius: "8px",
+                      fontSize: "13px",
+                      color: "#64748b",
+                    }}
+                  >
+                    <i className="fas fa-info-circle"></i> Issued by Pharmacist:{" "}
+                    <strong>{b.pharmacist_name}</strong>
+                  </div>
+
+                  <button
+                    onClick={() => downloadInvoice(b)}
+                    style={{
+                      marginTop: "15px",
+                      background: "linear-gradient(135deg, #2563eb, #1d4ed8)",
+                      border: "none",
+                      padding: "9px 18px",
+                      borderRadius: "8px",
+                      fontSize: "13px",
+                      cursor: "pointer",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "7px",
+                      color: "white",
+                      fontWeight: "700",
+                      boxShadow: "0 4px 8px rgba(37,99,235,0.3)",
+                      transition: "transform 0.15s",
+                    }}
+                    onMouseEnter={(e) =>
+                      (e.currentTarget.style.transform = "translateY(-1px)")
+                    }
+                    onMouseLeave={(e) =>
+                      (e.currentTarget.style.transform = "translateY(0)")
+                    }
+                  >
+                    <i className="fas fa-file-pdf"></i> Download Invoice
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+        )}
+      </div>
+    </>
+  );
 };
 
 export default MyBills;

@@ -26,24 +26,30 @@ const checkSql = `
 `;
 
 db.query(checkSql, (err, results) => {
-    if (err) {
-        console.log("❌ Error:", err);
-        process.exit(1);
-    }
+  if (err) {
+    console.log("❌ Error:", err);
+    process.exit(1);
+  }
 
-    console.log("📋 All Confirmed/Pending Appointments:\n");
-    console.table(results);
+  console.log("📋 All Confirmed/Pending Appointments:\n");
+  console.table(results);
 
-    const toReject = results.filter(r => r.should_reject === 'YES - SHOULD REJECT');
-    console.log(`\n🎯 Found ${toReject.length} appointments that should be auto-rejected\n`);
+  const toReject = results.filter(
+    (r) => r.should_reject === "YES - SHOULD REJECT",
+  );
+  console.log(
+    `\n🎯 Found ${toReject.length} appointments that should be auto-rejected\n`,
+  );
 
-    if (toReject.length === 0) {
-        console.log("✅ No appointments to reject. All are within valid time window.");
-        process.exit(0);
-    }
+  if (toReject.length === 0) {
+    console.log(
+      "✅ No appointments to reject. All are within valid time window.",
+    );
+    process.exit(0);
+  }
 
-    // Now run the actual update
-    const updateSql = `
+  // Now run the actual update
+  const updateSql = `
         UPDATE appointments
         SET status = 'Rejected', rejection_reason = 'Auto-rejected: Session not started on time'
         WHERE 
@@ -51,18 +57,18 @@ db.query(checkSql, (err, results) => {
             DATE_ADD(CONCAT(appointment_date, ' ', appointment_time), INTERVAL 2 HOUR) < NOW()
     `;
 
-    console.log("🔄 Running auto-reject UPDATE query...\n");
+  console.log("🔄 Running auto-reject UPDATE query...\n");
 
-    db.query(updateSql, (err, result) => {
-        if (err) {
-            console.log("❌ Update error:", err);
-            process.exit(1);
-        }
+  db.query(updateSql, (err, result) => {
+    if (err) {
+      console.log("❌ Update error:", err);
+      process.exit(1);
+    }
 
-        console.log("✅ Auto-reject completed!");
-        console.log(`   Rows affected: ${result.affectedRows}`);
-        console.log(`   Changed rows: ${result.changedRows}`);
+    console.log("✅ Auto-reject completed!");
+    console.log(`   Rows affected: ${result.affectedRows}`);
+    console.log(`   Changed rows: ${result.changedRows}`);
 
-        process.exit(0);
-    });
+    process.exit(0);
+  });
 });

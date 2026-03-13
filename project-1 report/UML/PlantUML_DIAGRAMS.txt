@@ -1,0 +1,1097 @@
+================================================================================
+        MEDISCRIPT — HOSPITAL MANAGEMENT SYSTEM
+        PlantUML Source Code — All UML Diagrams
+================================================================================
+HOW TO USE:
+  - Go to https://www.plantuml.com/plantuml/uml/  OR
+  - Use VS Code extension: "PlantUML" by jebbs
+  - Copy each @startuml ... @enduml block and paste/render it
+
+CONTENTS:
+  1.  Use Case Diagram
+  2.  ER Diagram (Entity-Relationship)
+  3.  Class Diagram
+  4.  Activity Diagram — User Login
+  5.  Activity Diagram — Patient Books Appointment
+  6.  Activity Diagram — Receptionist Manages Appointment
+  7.  Activity Diagram — Doctor Patient Session
+  8.  Activity Diagram — Pharmacy Billing + WhatsApp PDF
+  9.  Activity Diagram — WhatsApp Reminder Scheduler
+  10. Activity Diagram — Reschedule Negotiation
+  11. Sequence Diagram — User Login
+  12. Sequence Diagram — Book Appointment
+  13. Sequence Diagram — Doctor Patient Session
+  14. Sequence Diagram — Generate Bill + WhatsApp PDF
+  15. Sequence Diagram — Appointment Reminder Scheduler
+  16. Sequence Diagram — Patient Queue Check-In
+
+================================================================================
+1. USE CASE DIAGRAM
+================================================================================
+
+@startuml UseCase_MediScript
+left to right direction
+skinparam actorStyle awesome
+skinparam packageStyle rectangle
+skinparam backgroundColor #FAFAFA
+skinparam ArrowColor #555555
+skinparam ActorBorderColor #7c3aed
+skinparam UsecaseBorderColor #7c3aed
+
+title MediScript — Use Case Diagram
+
+actor Patient       as P #lightblue
+actor Doctor        as D #lightgreen
+actor Receptionist  as R #lightyellow
+actor Pharmacist    as PH #lightsalmon
+actor "System Timer" as SYS #lightgray
+
+rectangle "MediScript System" {
+    package "Authentication" {
+        usecase "Register Account"     as UC1
+        usecase "Login"                as UC2
+        usecase "Manage Profile"       as UC3
+        usecase "Change Password"      as UC4
+    }
+
+    package "Appointment Management" {
+        usecase "Browse Doctors"            as UC5
+        usecase "Book Appointment"          as UC6
+        usecase "View My Appointments"      as UC7
+        usecase "Confirm Appointment"       as UC8
+        usecase "Reject Appointment"        as UC9
+        usecase "Propose Reschedule"        as UC10
+        usecase "Accept/Reject Reschedule"  as UC11
+    }
+
+    package "Patient Queue" {
+        usecase "Check-In Patient"     as UC12
+        usecase "View Today's Queue"   as UC13
+    }
+
+    package "Doctor Session" {
+        usecase "Start Patient Session"   as UC14
+        usecase "Write Prescription"      as UC15
+        usecase "View Patient History"    as UC16
+        usecase "View Weekly Schedule"    as UC17
+    }
+
+    package "Pharmacy" {
+        usecase "View Prescriptions"      as UC18
+        usecase "Issue Medicines & Bill"  as UC19
+        usecase "Generate PDF Bill"       as UC20
+        usecase "Send Bill via WhatsApp"  as UC21
+        usecase "Manage Medicines"        as UC22
+        usecase "View Billing Analysis"   as UC23
+    }
+
+    package "Notifications" {
+        usecase "Send WhatsApp Reminder\n(1 day before)"  as UC24
+        usecase "Send WhatsApp Reminder\n(1 hour before)" as UC25
+        usecase "Auto-Reject Expired Appt" as UC26
+    }
+
+    package "Reports" {
+        usecase "Upload Medical Report"  as UC27
+        usecase "View Medical Reports"   as UC28
+    }
+}
+
+' Patient associations
+P --> UC1
+P --> UC2
+P --> UC3
+P --> UC5
+P --> UC6
+P --> UC7
+P --> UC11
+P --> UC27
+P --> UC28
+
+' Doctor associations
+D --> UC2
+D --> UC3
+D --> UC13
+D --> UC14
+D --> UC15
+D --> UC16
+D --> UC17
+
+' Receptionist associations
+R --> UC2
+R --> UC3
+R --> UC8
+R --> UC9
+R --> UC10
+R --> UC12
+R --> UC13
+R --> UC18
+
+' Pharmacist associations
+PH --> UC2
+PH --> UC3
+PH --> UC18
+PH --> UC19
+PH --> UC22
+PH --> UC23
+
+' System Timer
+SYS --> UC24
+SYS --> UC25
+SYS --> UC26
+
+' Include relationships
+UC6  ..> UC2  : <<include>>
+UC19 ..> UC20 : <<include>>
+UC20 ..> UC21 : <<include>>
+UC24 ..> UC25 : <<extend>>
+
+@enduml
+
+================================================================================
+2. ER DIAGRAM (ENTITY-RELATIONSHIP)
+================================================================================
+
+@startuml ER_MediScript
+skinparam linetype ortho
+skinparam backgroundColor #FAFAFA
+skinparam EntityBorderColor #7c3aed
+skinparam EntityBackgroundColor #f3e8ff
+
+title MediScript — Entity Relationship Diagram
+
+entity "users" as U {
+    * id : INT <<PK, AUTO_INCREMENT>>
+    --
+    * name       : VARCHAR(255)
+    * email      : VARCHAR(255) <<UNIQUE>>
+    * password   : VARCHAR(255)
+    * role       : ENUM(Patient,Doctor,Receptionist,Pharmacist)
+    created_at   : TIMESTAMP
+}
+
+entity "user_profile" as UP {
+    * user_id : INT <<PK, FK>>
+    --
+    dob           : DATE
+    phone         : VARCHAR(20)
+    address       : TEXT
+    profile_image : VARCHAR(255)
+    created_at    : TIMESTAMP
+    updated_at    : TIMESTAMP
+}
+
+entity "doctor_details" as DD {
+    * user_id : INT <<PK, FK>>
+    --
+    qualification      : VARCHAR(255)
+    specialization     : VARCHAR(255)
+    experience         : INT
+    license_number     : VARCHAR(100)
+    certificates       : TEXT
+    consultation_start : TIME
+    consultation_end   : TIME
+    consultation_fee   : DECIMAL(10,2)
+}
+
+entity "patient_details" as PD {
+    * user_id : INT <<PK, FK>>
+    --
+    blood_group        : VARCHAR(10)
+    medical_conditions : TEXT
+    allergies          : TEXT
+    emergency_contact  : VARCHAR(20)
+    insurance_company  : VARCHAR(255)
+    insurance_amount   : DECIMAL(10,2)
+}
+
+entity "appointments" as A {
+    * appointment_id : INT <<PK, AUTO_INCREMENT>>
+    --
+    * patient_id           : INT <<FK>>
+    * doctor_id            : INT <<FK>>
+    * appointment_date     : DATE
+    * appointment_time     : VARCHAR(20)
+    status                 : VARCHAR(50)
+    patient_note           : TEXT
+    rejection_reason       : TEXT
+    proposed_date          : DATE
+    proposed_time          : VARCHAR(20)
+    reschedule_initiator   : VARCHAR(50)
+    reminder_1day_sent     : TINYINT(1)
+    reminder_1hour_sent    : TINYINT(1)
+    created_at             : TIMESTAMP
+}
+
+entity "prescriptions" as PR {
+    * id : INT <<PK, AUTO_INCREMENT>>
+    --
+    appointment_id          : INT <<FK>>
+    * patient_id            : INT <<FK>>
+    * doctor_id             : INT <<FK>>
+    diagnosis               : TEXT
+    prescription            : TEXT
+    structured_prescription : LONGTEXT
+    notes                   : TEXT
+    required_tests          : TEXT
+    created_at              : TIMESTAMP
+}
+
+entity "pharmacy_bills" as PB {
+    * id : INT <<PK, AUTO_INCREMENT>>
+    --
+    prescription_id : INT <<FK>>
+    * patient_id    : INT <<FK>>
+    * pharmacist_id : INT <<FK>>
+    * items_json    : LONGTEXT
+    * total_amount  : DECIMAL(10,2)
+    payment_method  : VARCHAR(50)
+    created_at      : TIMESTAMP
+}
+
+entity "reports" as RP {
+    * id : INT <<PK, AUTO_INCREMENT>>
+    --
+    * patient_id   : INT <<FK>>
+    doctor_id      : INT <<FK>>
+    appointment_id : INT <<FK>>
+    * report_name  : VARCHAR(255)
+    * report_file  : VARCHAR(255)
+    uploaded_at    : TIMESTAMP
+}
+
+entity "patient_queue" as PQ {
+    * id : INT <<PK, AUTO_INCREMENT>>
+    --
+    * appointment_id  : INT <<FK>>
+    * patient_id      : INT <<FK>>
+    * doctor_id       : INT <<FK>>
+    check_in_time     : TIMESTAMP
+    check_out_time    : TIMESTAMP
+    queue_position    : INT
+    status            : ENUM(Waiting,In Session,Completed)
+}
+
+entity "medicines" as M {
+    * id : INT <<PK, AUTO_INCREMENT>>
+    --
+    * name             : VARCHAR(255) <<UNIQUE>>
+    * price_per_packet : DECIMAL(10,2)
+    created_at         : TIMESTAMP
+}
+
+' Relationships
+U         ||--o| UP   : "has profile"
+U         ||--o| DD   : "has doctor details"
+U         ||--o| PD   : "has patient details"
+U         ||--o{ A    : "books (as patient)"
+U         ||--o{ A    : "attends (as doctor)"
+A         ||--o| PR   : "generates"
+PR        ||--o| PB   : "billed as"
+A         ||--o| PQ   : "queued in"
+U         ||--o{ RP   : "uploads"
+A         ||--o{ RP   : "linked to"
+
+@enduml
+
+================================================================================
+3. CLASS DIAGRAM
+================================================================================
+
+@startuml Class_MediScript
+skinparam backgroundColor #FAFAFA
+skinparam ClassBorderColor #7c3aed
+skinparam ClassBackgroundColor #f3e8ff
+skinparam ArrowColor #555555
+
+title MediScript — Class Diagram
+
+package "Frontend (React)" {
+    class App {
+        + routes: Route[]
+        + render(): JSX
+        # handleProtectedRoute(role): JSX
+    }
+
+    class AuthContext {
+        + user: Object
+        + setUser(user): void
+        + logout(): void
+    }
+
+    class AxiosAPI {
+        + baseURL: String
+        + get(endpoint): Promise
+        + post(endpoint, data): Promise
+        + delete(endpoint): Promise
+    }
+
+    class BookAppointment {
+        - doctors: Array
+        - selectedDoctor: Object
+        - selectedSlot: String
+        + fetchDoctors(): void
+        + bookSlot(): void
+        + render(): JSX
+    }
+
+    class IssueMedicines {
+        - prescription: Object
+        - items: Array
+        - totalAmount: Number
+        + calcPackets(med): Number
+        + generateBill(): void
+        + render(): JSX
+    }
+
+    class PatientSession {
+        - diagnosis: String
+        - medicines: Array
+        - notes: String
+        + savePrescription(): void
+        + render(): JSX
+    }
+
+    class ManageMedicines {
+        - medicines: Array
+        + addMedicine(name, price): void
+        + deleteMedicine(id): void
+        + render(): JSX
+    }
+
+    class BillingAnalysis {
+        - summary: Object
+        - topMedicines: Array
+        - dailyTrend: Array
+        + fetchAnalysis(): void
+        + render(): JSX
+    }
+}
+
+package "Backend (Node.js/Express)" {
+    class Server {
+        + app: Express
+        + waClientReady: Boolean
+        + generateBillPDF(data): Promise<Buffer>
+        + sendAppointmentReminder(phone, ...): Promise<bool>
+        + checkAndSendReminders(): void
+        + autoRejectAppointments(cb): void
+        + start(port): void
+    }
+
+    class WhatsAppClient {
+        - authStrategy: LocalAuth
+        + initialize(): void
+        + sendMessage(to, media, opts): Promise
+        + on(event, handler): void
+    }
+
+    class PDFGenerator {
+        + generate(billData): Promise<Buffer>
+        - drawHeader(doc): void
+        - drawTable(doc, items): void
+        - drawTotal(doc, amount): void
+    }
+
+    class ReminderScheduler {
+        + checkAndSendReminders(): void
+        + sendAppointmentReminder(...): Promise<bool>
+        - buildMessage(type, data): String
+        - normalizePhone(phone): String
+    }
+}
+
+package "Database" {
+    class UserRepository {
+        + findByEmail(email): User
+        + create(data): User
+        + updatePassword(id, hash): void
+    }
+
+    class AppointmentRepository {
+        + findByPatient(id): Appointment[]
+        + findByDoctor(id): Appointment[]
+        + findRemindersNeeded(type): Appointment[]
+        + markReminderSent(id, type): void
+        + autoReject(): void
+    }
+
+    class BillRepository {
+        + create(data): Bill
+        + findByPatient(id): Bill[]
+        + getAnalysis(from, to): Object
+    }
+
+    class MedicineRepository {
+        + findAll(): Medicine[]
+        + search(q): Medicine[]
+        + upsert(name, price): void
+        + delete(id): void
+    }
+}
+
+' Relationships
+App --> AuthContext        : uses
+App --> AxiosAPI           : uses
+BookAppointment --> AxiosAPI
+IssueMedicines --> AxiosAPI
+PatientSession --> AxiosAPI
+ManageMedicines --> AxiosAPI
+
+Server --> WhatsAppClient  : uses
+Server --> PDFGenerator    : uses
+Server --> ReminderScheduler : runs
+Server --> UserRepository
+Server --> AppointmentRepository
+Server --> BillRepository
+Server --> MedicineRepository
+
+@enduml
+
+================================================================================
+4. ACTIVITY DIAGRAM — USER LOGIN
+================================================================================
+
+@startuml Activity_Login
+skinparam backgroundColor #FAFAFA
+skinparam ActivityBorderColor #7c3aed
+skinparam ActivityBackgroundColor #f3e8ff
+skinparam ArrowColor #555555
+
+title Activity Diagram — User Login
+
+start
+
+:Enter email, password, role;
+
+:POST /login to backend;
+
+if (User found with email + role?) then (No)
+    :Return error "Invalid email or role";
+    :Show error toast;
+    stop
+else (Yes)
+    :bcrypt.compare(input, stored hash);
+    if (Password matches?) then (No)
+        :Return error "Wrong password";
+        :Show error toast;
+        stop
+    else (Yes)
+        :Return user_id, name, role;
+        :Store in localStorage;
+        :Set AuthContext user state;
+        :Redirect to role dashboard;
+        stop
+    endif
+endif
+
+@enduml
+
+================================================================================
+5. ACTIVITY DIAGRAM — PATIENT BOOKS APPOINTMENT
+================================================================================
+
+@startuml Activity_BookAppointment
+skinparam backgroundColor #FAFAFA
+skinparam ActivityBorderColor #7c3aed
+skinparam ActivityBackgroundColor #f3e8ff
+skinparam ArrowColor #555555
+
+title Activity Diagram — Patient Books Appointment
+
+start
+
+:Browse doctors (filter by specialization / experience);
+:Select a doctor;
+:View available time slots;
+note right: Booked slots are greyed out
+
+:Select an available time slot;
+:Enter optional patient note;
+:Click "Book Appointment";
+:POST /bookAppointment;
+
+if (Slot already taken? (UNIQUE constraint)) then (Yes)
+    :Show error "Slot already booked";
+    :Allow patient to pick another slot;
+    stop
+else (No)
+    :INSERT appointment\nstatus = 'Pending';
+    :Show success toast;
+    :Redirect to My Appointments;
+    stop
+endif
+
+@enduml
+
+================================================================================
+6. ACTIVITY DIAGRAM — RECEPTIONIST MANAGES APPOINTMENT
+================================================================================
+
+@startuml Activity_ManageAppointment
+skinparam backgroundColor #FAFAFA
+skinparam ActivityBorderColor #7c3aed
+skinparam ActivityBackgroundColor #f3e8ff
+skinparam ArrowColor #555555
+
+title Activity Diagram — Receptionist Manages Appointment
+
+start
+
+:View all appointments (Pending / Confirmed / All);
+:Auto-reject check runs\n(past 2hrs → Rejected);
+
+:Select an appointment;
+
+fork
+    :CONFIRM;
+    :UPDATE status = 'Confirmed';
+    :Show success;
+fork again
+    :REJECT;
+    :Enter rejection reason;
+    :UPDATE status = 'Rejected'\nSET rejection_reason;
+    :Show success;
+fork again
+    :PROPOSE RESCHEDULE;
+    :Enter new date + time;
+    :UPDATE status =\n'Reschedule_Pending_Patient'\nSET proposed_date/time;
+    :Patient notified;
+end fork
+
+stop
+
+@enduml
+
+================================================================================
+7. ACTIVITY DIAGRAM — DOCTOR PATIENT SESSION
+================================================================================
+
+@startuml Activity_DoctorSession
+skinparam backgroundColor #FAFAFA
+skinparam ActivityBorderColor #7c3aed
+skinparam ActivityBackgroundColor #f3e8ff
+skinparam ArrowColor #555555
+
+title Activity Diagram — Doctor Patient Session
+
+start
+
+:View today's confirmed patient queue;
+:Select patient from queue;
+:Review patient history, reports, medical details;
+
+repeat
+    :Add medicine;
+    :Enter: name (autocomplete), M/A/N dosage, duration;
+repeat while (More medicines?) is (Yes)
+-> No;
+
+:Enter diagnosis;
+:Enter notes and required tests;
+:Click "End Session / Save Prescription";
+
+:POST /savePrescription;
+:INSERT into prescriptions (structured JSON);
+:UPDATE appointments SET status = 'Completed';
+
+:Prescription now visible to Pharmacist;
+
+stop
+
+@enduml
+
+================================================================================
+8. ACTIVITY DIAGRAM — PHARMACY BILLING + WHATSAPP PDF
+================================================================================
+
+@startuml Activity_Billing
+skinparam backgroundColor #FAFAFA
+skinparam ActivityBorderColor #7c3aed
+skinparam ActivityBackgroundColor #f3e8ff
+skinparam ArrowColor #555555
+
+title Activity Diagram — Pharmacy Billing + WhatsApp PDF
+
+start
+
+:View all unbilled prescriptions;
+:Select a prescription;
+
+:Auto-calculate medicine packets;
+note right
+  units/day = M + A + N
+  total_units = units/day × duration
+  packets = floor(total/10)
+  if remainder >= 5: packets + 1
+end note
+
+:Auto-fill prices from medicines catalogue;
+:Pharmacist can edit prices;
+:Select payment method (Cash/UPI/Card);
+:Click "Generate Bill";
+
+:POST /generateBill;
+:INSERT into pharmacy_bills;
+
+fork
+    :Respond to frontend → success;
+    :Show toast "Bill generated! PDF sent via WhatsApp";
+fork again
+    :ASYNC background process;
+    :Fetch patient name + phone from DB;
+
+    if (Phone exists?) then (No)
+        :Log warning, skip WhatsApp;
+        stop
+    else (Yes)
+        :generateBillPDF() via pdfkit;
+        note right: Brand header, table, total, footer
+        :Convert to base64 MessageMedia;
+
+        if (waClientReady?) then (No)
+            :Log "WA not ready", skip;
+            stop
+        else (Yes)
+            :waClient.sendMessage(phone@c.us, PDF, caption);
+            :Log "PDF sent to [patient]";
+            stop
+        endif
+    endif
+end fork
+
+@enduml
+
+================================================================================
+9. ACTIVITY DIAGRAM — WHATSAPP REMINDER SCHEDULER
+================================================================================
+
+@startuml Activity_ReminderScheduler
+skinparam backgroundColor #FAFAFA
+skinparam ActivityBorderColor #7c3aed
+skinparam ActivityBackgroundColor #f3e8ff
+skinparam ArrowColor #555555
+
+title Activity Diagram — WhatsApp Appointment Reminder Scheduler
+
+start
+
+:Server starts;
+:Wait 30 seconds (WhatsApp client initialisation);
+
+repeat
+
+    if (waClientReady?) then (No)
+        :Log "WA not ready — skipping";
+    else (Yes)
+        fork
+            :SELECT appointments where\ndate = CURDATE()+1 DAY\nstatus IN (Confirmed,Pending)\nreminder_1day_sent = 0;
+
+            if (Rows found?) then (Yes)
+                repeat
+                    if (Patient has phone?) then (Yes)
+                        :sendAppointmentReminder('1day');
+                    else (No)
+                        :Log "No phone, skipping";
+                    endif
+                    :UPDATE reminder_1day_sent = 1;
+                repeat while (More rows?) is (Yes)
+            else (No)
+                :Nothing to send;
+            endif
+
+        fork again
+
+            :SELECT appointments where\ndatetime BETWEEN NOW+55min\nAND NOW+70min\nstatus IN (Confirmed,Pending)\nreminder_1hour_sent = 0;
+
+            if (Rows found?) then (Yes)
+                repeat
+                    if (Patient has phone?) then (Yes)
+                        :sendAppointmentReminder('1hour');
+                    else (No)
+                        :Log "No phone, skipping";
+                    endif
+                    :UPDATE reminder_1hour_sent = 1;
+                repeat while (More rows?) is (Yes)
+            else (No)
+                :Nothing to send;
+            endif
+
+        end fork
+    endif
+
+    :Wait 5 minutes;
+
+repeat while (Server running?) is (Yes)
+
+stop
+
+@enduml
+
+================================================================================
+10. ACTIVITY DIAGRAM — RESCHEDULE NEGOTIATION FLOW
+================================================================================
+
+@startuml Activity_Reschedule
+skinparam backgroundColor #FAFAFA
+skinparam ActivityBorderColor #7c3aed
+skinparam ActivityBackgroundColor #f3e8ff
+skinparam ArrowColor #555555
+
+title Activity Diagram — Reschedule Negotiation Flow
+
+start
+
+:Receptionist proposes reschedule;
+:Enter new date + time;
+:POST /proposeReschedule;
+:status = 'Reschedule_Pending_Patient';
+
+:Patient views proposal in My Appointments;
+
+if (Patient decision?) then (Accept)
+    :POST /acceptReschedule (Patient);
+    :status = 'Reschedule_Pending_Receptionist';
+
+    :Receptionist views updated proposal;
+
+    if (Receptionist decision?) then (Accept)
+        :POST /acceptReschedule (Receptionist);
+        :appointment_date = proposed_date;
+        :appointment_time = proposed_time;
+        :status = 'Confirmed';
+        :Reschedule complete;
+        stop
+    else (Reject)
+        :status = 'Rejected';
+        :Reschedule cancelled;
+        stop
+    endif
+
+else (Reject)
+    :status = 'Rejected';
+    :Reschedule cancelled;
+    stop
+endif
+
+@enduml
+
+================================================================================
+11. SEQUENCE DIAGRAM — USER LOGIN
+================================================================================
+
+@startuml Seq_Login
+skinparam backgroundColor #FAFAFA
+skinparam SequenceArrowColor #555555
+skinparam SequenceParticipantBorderColor #7c3aed
+skinparam SequenceParticipantBackgroundColor #f3e8ff
+skinparam SequenceLifeLineBorderColor #7c3aed
+
+title Sequence Diagram — User Login
+
+actor       "User"        as U
+participant "React UI"    as UI
+participant "Axios API"   as API
+participant "Express /login" as EX
+database    "MySQL"       as DB
+
+U  -> UI  : Enter email, password, role
+UI -> API : POST /login {email, password, role}
+API -> EX : HTTP POST
+
+EX -> DB  : SELECT * FROM users\nWHERE email=? AND role=?
+DB --> EX : user row (or empty)
+
+alt User not found
+    EX --> API : {success: false, message: "Invalid email or role"}
+    API --> UI : Error response
+    UI --> U   : Show error toast
+else User found
+    EX -> EX  : bcrypt.compare(inputPassword, user.password)
+    alt Password mismatch
+        EX --> API : {success: false, message: "Wrong password"}
+        API --> UI : Error response
+        UI --> U   : Show error toast
+    else Password matches
+        EX --> API : {success:true, user_id, name, role}
+        API --> UI : {user data}
+        UI -> UI   : Save to localStorage + AuthContext
+        UI --> U   : Redirect to role dashboard
+    end
+end
+
+@enduml
+
+================================================================================
+12. SEQUENCE DIAGRAM — BOOK APPOINTMENT
+================================================================================
+
+@startuml Seq_BookAppointment
+skinparam backgroundColor #FAFAFA
+skinparam SequenceArrowColor #555555
+skinparam SequenceParticipantBorderColor #7c3aed
+skinparam SequenceParticipantBackgroundColor #f3e8ff
+
+title Sequence Diagram — Book Appointment
+
+actor       "Patient"         as P
+participant "BookAppt Page"   as UI
+participant "Axios API"       as API
+participant "Express"         as EX
+database    "MySQL"           as DB
+
+P  -> UI  : Open Book Appointment page
+UI -> API : GET /getDoctors?specialization=...
+API -> EX : HTTP GET
+EX -> DB  : SELECT doctors with filter
+DB --> EX : doctors list
+EX --> API : {doctors}
+API --> UI : Render doctor cards with profile images
+
+P  -> UI  : Select doctor, pick time slot
+P  -> UI  : Enter optional note, click Book
+UI -> API : POST /bookAppointment\n{patient_id, doctor_id, date, time, note}
+API -> EX : HTTP POST
+
+EX -> DB  : INSERT INTO appointments\nVALUES(...)  [UNIQUE key check]
+alt Slot conflict (ER_DUP_ENTRY)
+    DB --> EX : DUPLICATE KEY error
+    EX --> API : {success:false, "Slot already booked"}
+    API --> UI : Error message
+    UI --> P  : Show error toast
+else Slot available
+    DB --> EX : success (new appointment_id)
+    EX --> API : {success:true}
+    API --> UI : Success
+    UI --> P  : Show "Appointment booked" toast
+    UI --> P  : Redirect to My Appointments\n(status = Pending)
+end
+
+@enduml
+
+================================================================================
+13. SEQUENCE DIAGRAM — DOCTOR PATIENT SESSION
+================================================================================
+
+@startuml Seq_DoctorSession
+skinparam backgroundColor #FAFAFA
+skinparam SequenceArrowColor #555555
+skinparam SequenceParticipantBorderColor #7c3aed
+skinparam SequenceParticipantBackgroundColor #f3e8ff
+
+title Sequence Diagram — Doctor Patient Session & Prescription
+
+actor       "Doctor"          as D
+participant "Session Page"    as UI
+participant "Axios API"       as API
+participant "Express"         as EX
+database    "MySQL"           as DB
+
+D  -> UI  : Open Patient Session page
+UI -> API : GET /getPatientQueue
+API -> EX : HTTP GET
+EX -> DB  : SELECT confirmed appts for today\n+ patient profile images
+DB --> EX : queue rows
+EX --> API : {queue}
+API --> UI : Render patient list (with images)
+
+D  -> UI  : Select patient from queue
+UI -> API : POST /getPatientHistory {patient_id}
+API -> EX : HTTP POST
+EX -> DB  : SELECT prescriptions + reports
+DB --> EX : history data
+EX --> API : {prescriptions, reports}
+API --> UI : Show patient history panel
+
+D  -> UI  : Enter diagnosis, add medicines\n(name from autocomplete, M/A/N, duration)
+D  -> UI  : Add notes, required tests
+D  -> UI  : Click "End Session"
+
+UI -> API : POST /savePrescription\n{appointment_id, diagnosis,\nstructured_prescription JSON, notes}
+API -> EX : HTTP POST
+EX -> DB  : INSERT INTO prescriptions
+EX -> DB  : UPDATE appointments\nSET status='Completed'
+DB --> EX : success
+EX --> API : {success: true}
+API --> UI : Success response
+UI --> D  : Show "Session completed" toast
+note right of DB : Prescription now visible\nto Pharmacist
+
+@enduml
+
+================================================================================
+14. SEQUENCE DIAGRAM — GENERATE BILL + WHATSAPP PDF
+================================================================================
+
+@startuml Seq_GenerateBill
+skinparam backgroundColor #FAFAFA
+skinparam SequenceArrowColor #555555
+skinparam SequenceParticipantBorderColor #7c3aed
+skinparam SequenceParticipantBackgroundColor #f3e8ff
+
+title Sequence Diagram — Generate Bill + WhatsApp PDF
+
+actor       "Pharmacist"      as PH
+participant "IssueMedicines"  as UI
+participant "Axios API"       as API
+participant "Express"         as EX
+participant "pdfkit"          as PDF
+participant "WhatsApp Client" as WA
+database    "MySQL"           as DB
+
+PH -> UI  : Review prescription items + prices
+PH -> UI  : Select payment method
+PH -> UI  : Click "Generate Bill"
+
+UI -> API : POST /generateBill\n{prescription_id, items_json, total, payment}
+API -> EX : HTTP POST
+
+EX -> DB  : INSERT INTO pharmacy_bills
+DB --> EX : bill_id
+EX --> API: {success:true, bill_id}
+API --> UI : Success response
+UI --> PH : Show toast "Bill generated!\nPDF sent on WhatsApp 📲"
+
+note over EX,WA : ASYNC — runs in background, non-blocking
+
+EX -> DB  : SELECT patient name + phone\nJOIN user_profile
+DB --> EX : {patient_name, phone, pharmacist_name}
+
+alt No phone number
+    EX -> EX : Log "No phone — skip WA"
+else Phone found
+    EX -> PDF : generateBillPDF({billId, items, total,...})
+    PDF --> EX : Buffer (PDF in memory)
+
+    alt WhatsApp client not ready
+        EX -> EX : Log "WA not ready — skip"
+    else WhatsApp ready
+        EX -> WA : sendMessage(phone@c.us,\nMessageMedia(PDF), {caption})
+        WA --> EX : Message sent
+        EX -> EX : Log "PDF sent to [patient]"
+    end
+end
+
+@enduml
+
+================================================================================
+15. SEQUENCE DIAGRAM — APPOINTMENT REMINDER SCHEDULER
+================================================================================
+
+@startuml Seq_ReminderScheduler
+skinparam backgroundColor #FAFAFA
+skinparam SequenceArrowColor #555555
+skinparam SequenceParticipantBorderColor #7c3aed
+skinparam SequenceParticipantBackgroundColor #f3e8ff
+
+title Sequence Diagram — WhatsApp Appointment Reminder Scheduler
+
+participant "Server Startup"  as SS
+participant "setTimeout/\nsetInterval" as SCH
+participant "checkAndSend\nReminders()" as CHK
+participant "Express/DB"     as EX
+database    "MySQL"          as DB
+participant "WhatsApp Client" as WA
+
+SS  -> SCH : setTimeout(30s)
+SCH -> CHK : First run after 30s
+SCH -> SCH : setInterval(5 min)
+
+loop Every 5 minutes
+    CHK -> EX : waClientReady?
+    alt Not ready
+        EX --> CHK : false → skip this run
+    else Ready
+        par 1-Day Reminder Query
+            CHK -> DB : SELECT appointments\nWHERE date=tomorrow\nAND status IN(Conf,Pend)\nAND 1day_sent=0
+            DB --> CHK : rows[]
+            loop For each appointment
+                alt Has phone
+                    CHK -> WA : sendMessage(phone, "1 Day reminder")
+                    WA --> CHK : sent
+                end
+                CHK -> DB : UPDATE reminder_1day_sent=1
+            end
+        also 1-Hour Reminder Query
+            CHK -> DB : SELECT appointments\nWHERE datetime BETWEEN\nNOW+55min AND NOW+70min\nAND status IN(Conf,Pend)\nAND 1hour_sent=0
+            DB --> CHK : rows[]
+            loop For each appointment
+                alt Has phone
+                    CHK -> WA : sendMessage(phone, "1 Hour reminder")
+                    WA --> CHK : sent
+                end
+                CHK -> DB : UPDATE reminder_1hour_sent=1
+            end
+        end
+    end
+end
+
+@enduml
+
+================================================================================
+16. SEQUENCE DIAGRAM — PATIENT QUEUE CHECK-IN
+================================================================================
+
+@startuml Seq_PatientQueue
+skinparam backgroundColor #FAFAFA
+skinparam SequenceArrowColor #555555
+skinparam SequenceParticipantBorderColor #7c3aed
+skinparam SequenceParticipantBackgroundColor #f3e8ff
+
+title Sequence Diagram — Patient Queue Check-In
+
+actor       "Receptionist"   as R
+participant "Queue Page"     as UI
+participant "Axios API"      as API
+participant "Express"        as EX
+database    "MySQL"          as DB
+actor       "Doctor"         as D
+
+R  -> UI  : Open Patient Queue page
+UI -> API : GET /getPatientQueue
+API -> EX : HTTP GET
+EX -> DB  : SELECT confirmed appointments\nfor today + patient/doctor images
+DB --> EX : queue rows
+EX --> API : {queue}
+API --> UI : Display queue with patient cards
+
+R  -> R   : Patient arrives physically
+R  -> UI  : Click "Check In" for patient
+UI -> API : POST /checkInPatient\n{appointment_id, patient_id, doctor_id}
+API -> EX : HTTP POST
+
+EX -> DB  : INSERT INTO patient_queue\n(status='Waiting', check_in_time=NOW())\nON DUPLICATE KEY UPDATE
+DB --> EX : success
+EX --> API : {success: true}
+API --> UI : Queue refreshed
+UI --> R  : Patient shown as "Waiting"
+
+D  -> UI  : Doctor views queue (auto-refresh)
+UI --> D  : Patient visible as Waiting
+D  -> D   : Calls patient for session\nstatus → In Session → Completed
+
+@enduml
+
+================================================================================
+              END OF PLANTUML DIAGRAMS
+================================================================================
+HOW TO RENDER:
+  Option 1 — Online:
+    1. Go to https://www.plantuml.com/plantuml/uml/
+    2. Paste any @startuml...@enduml block
+    3. Click Submit
+
+  Option 2 — VS Code:
+    1. Install extension: "PlantUML" by jebbs
+    2. Open this file, select a @startuml...@enduml block
+    3. Press Alt+D to preview
+
+  Option 3 — IntelliJ IDEA:
+    1. Install PlantUML Integration plugin
+    2. Create .puml files, paste each diagram
+    3. Preview opens automatically
+
+  Option 4 — Export PNG/SVG:
+    java -jar plantuml.jar PlantUML_DIAGRAMS.txt
+    (Download plantuml.jar from https://plantuml.com/download)
+================================================================================
