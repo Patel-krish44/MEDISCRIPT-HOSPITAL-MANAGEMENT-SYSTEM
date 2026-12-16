@@ -40,7 +40,14 @@ const PharmacistDashboard = () => {
     <>
       <DashboardHeader title="MediScript — Pharmacist Dashboard" />
       <div className="container">
-        <h2 className="welcome">Welcome, {user?.name || "Pharmacist"}</h2>
+        <div className="welcome-bar">
+          <div>
+            <h2 className="welcome">Welcome, {user?.name || "Pharmacist"}</h2>
+            <p className="welcome-subtitle">
+              Dispense prescriptions, manage medicines, and analyze billing.
+            </p>
+          </div>
+        </div>
 
         {/* Statistics Cards */}
         <div
@@ -193,30 +200,38 @@ const PharmacistDashboard = () => {
           </div>
         </div>
 
+        <h3 className="section-title">
+          <i className="fas fa-th-large" style={{ color: "#059669" }}></i>
+          <span>Pharmacy Operations</span>
+        </h3>
         <div className="grid">
           <DashboardCard
             icon="fa-file-prescription"
             title="Verify Prescriptions"
             description="Review and process doctor prescriptions"
             link="/pharmacist-prescriptions"
+            gradient="linear-gradient(135deg, #f59e0b 0%, #d97706 100%)"
           />
           <DashboardCard
             icon="fa-receipt"
             title="Billing History"
             description="View all issued medicine bills"
             link="/billing-history"
+            gradient="linear-gradient(135deg, #10b981 0%, #059669 100%)"
           />
           <DashboardCard
             icon="fa-capsules"
             title="Manage Medicines"
             description="Add and manage medicine catalogue & prices"
             link="/manage-medicines"
+            gradient="linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%)"
           />
           <DashboardCard
             icon="fa-chart-bar"
             title="Billing Analysis Report"
             description="Revenue trends, top medicines & payment breakdown"
             link="/billing-analysis"
+            gradient="linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)"
           />
         </div>
       </div>

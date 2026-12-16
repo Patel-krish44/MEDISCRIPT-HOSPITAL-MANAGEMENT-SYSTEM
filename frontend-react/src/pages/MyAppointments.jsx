@@ -67,11 +67,13 @@ const MyAppointments = () => {
       </div>
       <div className="container">
         {!loading && appointments.length > 0 && (
-          <SearchBar
-            value={searchTerm}
-            onChange={setSearchTerm}
-            placeholder="Search by doctor, date, status, or time..."
-          />
+          <div style={{ marginBottom: "1.5rem" }}>
+            <SearchBar
+              value={searchTerm}
+              onChange={setSearchTerm}
+              placeholder="Search by doctor, date, status, or time..."
+            />
+          </div>
         )}
 
         {loading ? (
@@ -108,7 +110,7 @@ const MyAppointments = () => {
                     color: "var(--primary-solid)",
                   }}
                 ></i>
-                Your Appointments ({appointments.length})
+                Your Appointments ({filteredAppointments.length})
               </h3>
               <Link
                 to="/book-appointment"
@@ -156,7 +158,7 @@ const MyAppointments = () => {
                 </tr>
               </thead>
               <tbody>
-                {appointments.map((a, index) => (
+                {filteredAppointments.map((a, index) => (
                   <tr key={index}>
                     <td>
                       <div

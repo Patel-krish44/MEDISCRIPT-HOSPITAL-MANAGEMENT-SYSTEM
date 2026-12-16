@@ -8,6 +8,8 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import API from "../api";
+import LoadingSkeleton from "../components/LoadingSkeleton";
+import EmptyState from "../components/EmptyState";
 
 const MyPrescriptions = () => {
   const { user } = useAuth();
@@ -55,23 +57,15 @@ const MyPrescriptions = () => {
 
       <div className="container">
         {loading ? (
-          <p>Loading...</p>
+          <LoadingSkeleton type="card" count={3} />
         ) : (
           <>
             {prescriptions.length === 0 ? (
-              <div
-                style={{
-                  textAlign: "center",
-                  padding: "50px",
-                  color: "#6b7280",
-                }}
-              >
-                <i
-                  className="fas fa-file-medical"
-                  style={{ fontSize: "48px", marginBottom: "20px" }}
-                ></i>
-                <p>No prescriptions found.</p>
-              </div>
+              <EmptyState
+                icon="file-medical"
+                title="No prescriptions found"
+                description="Your issued prescriptions from doctors will appear here."
+              />
             ) : (
               <div style={{ display: "grid", gap: "20px" }}>
                 {prescriptions.map((p) => (

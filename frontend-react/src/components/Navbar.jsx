@@ -1,7 +1,6 @@
 /**
  * Component: Navbar
- * Description: Renders the Navbar UI and handles associated logic.
- * Note: Formatted automatically.
+ * Description: Renders the top glassmorphic navigation bar on public pages.
  */
 
 import React from "react";
@@ -11,11 +10,17 @@ const Navbar = () => {
   return (
     <nav className="navbar">
       <Link to="/" className="navbar-brand">
-        <i className="fas fa-hospital"></i> MediScript
+        <span className="navbar-brand-icon">
+          <i className="fas fa-hospital"></i>
+        </span>
+        <span>MediScript</span>
       </Link>
       <div className="navbar-links">
-        <Link to="/login">Login</Link>
-        <Link to="/register">Register</Link>
+        <Link to="/login">Sign In</Link>
+        <Link to="/register" className="nav-cta">
+          <i className="fas fa-user-plus" style={{ marginRight: "0.4rem" }}></i>
+          Patient Sign Up
+        </Link>
       </div>
     </nav>
   );

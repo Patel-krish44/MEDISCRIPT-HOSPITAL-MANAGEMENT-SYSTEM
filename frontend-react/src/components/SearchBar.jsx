@@ -1,21 +1,10 @@
 /**
  * Component: SearchBar
- * Description: Renders the SearchBar UI and handles associated logic.
- * Note: Formatted automatically.
+ * Description: Reusable debounced search input with clear button.
  */
 
 import React, { useState, useEffect } from "react";
 
-/**
- * SearchBar Component
- *
- * A reusable search input with debouncing and clear functionality
- *
- * @param {string} value - Current search value
- * @param {function} onChange - Callback when search value changes
- * @param {string} placeholder - Placeholder text
- * @param {number} debounceMs - Debounce delay in milliseconds (default: 300)
- */
 const SearchBar = ({
   value,
   onChange,
@@ -24,7 +13,6 @@ const SearchBar = ({
 }) => {
   const [localValue, setLocalValue] = useState(value);
 
-  // Debounce effect
   useEffect(() => {
     const timer = setTimeout(() => {
       onChange(localValue);
@@ -33,7 +21,6 @@ const SearchBar = ({
     return () => clearTimeout(timer);
   }, [localValue, debounceMs, onChange]);
 
-  // Sync with external value changes
   useEffect(() => {
     setLocalValue(value);
   }, [value]);
@@ -44,13 +31,7 @@ const SearchBar = ({
   };
 
   return (
-    <div
-      style={{
-        position: "relative",
-        marginBottom: "20px",
-        maxWidth: "500px",
-      }}
-    >
+    <div style={{ position: "relative", width: "100%", maxWidth: "460px" }}>
       <div
         style={{
           position: "relative",
@@ -62,9 +43,9 @@ const SearchBar = ({
           className="fas fa-search"
           style={{
             position: "absolute",
-            left: "16px",
-            color: "#9ca3af",
-            fontSize: "16px",
+            left: "14px",
+            color: "#94a3b8",
+            fontSize: "15px",
             pointerEvents: "none",
           }}
         />
@@ -75,51 +56,49 @@ const SearchBar = ({
           placeholder={placeholder}
           style={{
             width: "100%",
-            padding: "12px 45px 12px 45px",
-            borderRadius: "10px",
-            border: "2px solid #e5e7eb",
-            fontSize: "15px",
-            transition: "all 0.3s",
+            padding: "11px 40px 11px 40px",
+            borderRadius: "12px",
+            border: "1.5px solid #e2e8f0",
+            fontSize: "14px",
+            background: "#f8fafc",
+            color: "#0f172a",
+            transition: "all 0.2s",
             outline: "none",
           }}
-          onFocus={(e) => (e.target.style.borderColor = "#3b82f6")}
-          onBlur={(e) => (e.target.style.borderColor = "#e5e7eb")}
+          onFocus={(e) => {
+            e.target.style.borderColor = "#4f46e5";
+            e.target.style.background = "#ffffff";
+            e.target.style.boxShadow = "0 0 0 3px rgba(79, 70, 229, 0.12)";
+          }}
+          onBlur={(e) => {
+            e.target.style.borderColor = "#e2e8f0";
+            e.target.style.background = "#f8fafc";
+            e.target.style.boxShadow = "none";
+          }}
         />
         {localValue && (
           <button
+            type="button"
             onClick={handleClear}
             style={{
               position: "absolute",
-              right: "12px",
+              right: "10px",
               background: "none",
               border: "none",
-              color: "#9ca3af",
+              color: "#94a3b8",
               cursor: "pointer",
-              padding: "4px 8px",
-              fontSize: "16px",
+              padding: "4px 6px",
+              fontSize: "15px",
               transition: "color 0.2s",
             }}
-            onMouseEnter={(e) => (e.target.style.color = "#ef4444")}
-            onMouseLeave={(e) => (e.target.style.color = "#9ca3af")}
+            onMouseEnter={(e) => (e.currentTarget.style.color = "#ef4444")}
+            onMouseLeave={(e) => (e.currentTarget.style.color = "#94a3b8")}
             title="Clear search"
           >
             <i className="fas fa-times-circle" />
           </button>
         )}
       </div>
-      {localValue && (
-        <div
-          style={{
-            fontSize: "13px",
-            color: "#6b7280",
-            marginTop: "6px",
-            paddingLeft: "4px",
-          }}
-        >
-          <i className="fas fa-filter" style={{ marginRight: "6px" }} />
-          Filtering results...
-        </div>
-      )}
     </div>
   );
 };

@@ -9,6 +9,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import API from "../api";
 import Avatar from "../components/Avatar";
+import LoadingSkeleton from "../components/LoadingSkeleton";
+import EmptyState from "../components/EmptyState";
 
 const DoctorAppointments = () => {
   const { user } = useAuth();
@@ -128,22 +130,58 @@ const DoctorAppointments = () => {
         </div>
       </div>
       <div className="container">
-        <label>
-          <strong>Select Date: </strong>
-          <input
-            type="date"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-            style={{ padding: "10px", fontSize: "16px", marginLeft: "10px" }}
-          />
-        </label>
-        <br />
-        <br />
+        <div
+          style={{
+            background: "white",
+            padding: "18px 22px",
+            borderRadius: "14px",
+            boxShadow: "var(--shadow-sm)",
+            border: "1px solid #e2e8f0",
+            marginBottom: "24px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: "12px",
+          }}
+        >
+          <label
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "12px",
+              fontWeight: "600",
+              color: "#1e293b",
+            }}
+          >
+            <i className="fas fa-calendar-day" style={{ color: "#4f46e5" }}></i>
+            <span>Select Date:</span>
+            <input
+              type="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+              style={{
+                padding: "9px 14px",
+                fontSize: "14px",
+                borderRadius: "10px",
+                border: "1.5px solid #e2e8f0",
+                background: "#f8fafc",
+              }}
+            />
+          </label>
+          <span style={{ fontSize: "13px", color: "#64748b", fontWeight: "600" }}>
+            {appointments.length} appointment{appointments.length === 1 ? "" : "s"}
+          </span>
+        </div>
 
         {loading ? (
-          <p>Loading appointments...</p>
+          <LoadingSkeleton type="table" />
         ) : appointments.length === 0 ? (
-          <p>No appointments for this date</p>
+          <EmptyState
+            icon="calendar-day"
+            title="No appointments for this date"
+            description="Select another date above to view scheduled patient sessions."
+          />
         ) : (
           <table className="appt-table">
             <thead>

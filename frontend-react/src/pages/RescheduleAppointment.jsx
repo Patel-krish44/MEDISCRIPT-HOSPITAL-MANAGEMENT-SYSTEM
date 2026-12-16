@@ -29,9 +29,11 @@ const RescheduleAppointment = () => {
   const doctorId = localStorage.getItem("reschedule_doctor_id");
 
   // Negotiation Logic Helpers
+  const isStaff = user?.role === "Receptionist" || user?.role === "Admin";
   const isPending = proposal?.status?.includes("Reschedule_Pending");
   const initiator = proposal?.reschedule_initiator;
-  const isMyTurn = isPending && initiator !== user?.role;
+  const isMyTurn =
+    isPending && (isStaff ? initiator === "Patient" : initiator !== "Patient");
 
   useEffect(() => {
     if (!appointmentId || !doctorId) {
@@ -92,7 +94,7 @@ const RescheduleAppointment = () => {
               style={{ color: "#666", marginBottom: "24px", lineHeight: "1.6" }}
             >
               Please select an appointment to reschedule from the{" "}
-              {user?.role === "Receptionist"
+              {isStaff
                 ? "Manage Appointments"
                 : "My Appointments"}{" "}
               page.
@@ -146,7 +148,7 @@ const RescheduleAppointment = () => {
     if (
       proposal &&
       !isPending &&
-      user?.role === "Receptionist" &&
+      isStaff &&
       !date &&
       minDate
     ) {
@@ -366,9 +368,7 @@ const RescheduleAppointment = () => {
 
   const navigateBack = () => {
     navigate(
-      user?.role === "Receptionist"
-        ? "/manage-appointments"
-        : "/reschedule-requests",
+      isStaff ? "/manage-appointments" : "/reschedule-requests",
     );
   };
 
@@ -463,7 +463,7 @@ const RescheduleAppointment = () => {
                       ? "Confirm Appointment"
                       : "Accept Proposal"}
                   </button>
-                  {user?.role === "Receptionist" && (
+                  {isStaff && (
                     <span style={{ alignSelf: "center", color: "#666" }}>
                       OR Propose Different Time below
                     </span>
@@ -492,8 +492,8 @@ const RescheduleAppointment = () => {
           </div>
         )}
 
-        {/* Receptionist Initiation: Smart Suggestion */}
-        {!isPending && user?.role === "Receptionist" && proposal && (
+        {/* Receptionist/Admin Initiation: Smart Suggestion */}
+        {!isPending && isStaff && proposal && (
           <div
             style={{
               marginBottom: "24px",

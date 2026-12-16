@@ -296,7 +296,11 @@ const BillingAnalysisReport = () => {
           </span>
         </div>
         <Link
-          to="/pharmacist-dashboard"
+          to={
+            localStorage.getItem("role") === "Admin"
+              ? "/admin-dashboard"
+              : "/pharmacist-dashboard"
+          }
           style={{
             color: "white",
             textDecoration: "none",

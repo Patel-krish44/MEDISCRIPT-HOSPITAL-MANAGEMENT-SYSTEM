@@ -5,6 +5,16 @@ const API = axios.create({
   baseURL: "http://localhost:5000",
 });
 
+// Attach admin identity header automatically when signed in as Admin
+API.interceptors.request.use((config) => {
+  const role = localStorage.getItem("role");
+  const userId = localStorage.getItem("user_id");
+  if (role === "Admin" && userId) {
+    config.headers["x-admin-id"] = userId;
+  }
+  return config;
+});
+
 // Response interceptor for centralized error handling
 API.interceptors.response.use(
   (response) => {

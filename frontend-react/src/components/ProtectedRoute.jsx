@@ -73,6 +73,7 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
         doctor: "/doctor-dashboard",
         receptionist: "/receptionist-dashboard",
         pharmacist: "/pharmacist-dashboard",
+        admin: "/admin-dashboard",
       };
 
       const target = roleDashboards[userRoleNormalized] || "/";

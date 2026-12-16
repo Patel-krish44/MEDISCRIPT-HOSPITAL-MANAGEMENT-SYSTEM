@@ -45,6 +45,9 @@ import PatientQueue from "./pages/PatientQueue";
 import SearchPatients from "./pages/SearchPatients";
 import ManageMedicines from "./pages/ManageMedicines";
 import BillingAnalysisReport from "./pages/BillingAnalysisReport";
+import AdminDashboard from "./pages/AdminDashboard";
+import AdminUsers from "./pages/AdminUsers";
+import AdminOverview from "./pages/AdminOverview";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 function App() {
@@ -117,6 +120,30 @@ function App() {
             }
           />
           <Route
+            path="/admin-dashboard"
+            element={
+              <ProtectedRoute allowedRoles={["Admin"]}>
+                <AdminDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin-users"
+            element={
+              <ProtectedRoute allowedRoles={["Admin"]}>
+                <AdminUsers />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin-overview"
+            element={
+              <ProtectedRoute allowedRoles={["Admin"]}>
+                <AdminOverview />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/pharmacist-prescriptions"
             element={
               <ProtectedRoute allowedRoles={["Pharmacist"]}>
@@ -135,7 +162,7 @@ function App() {
           <Route
             path="/billing-history"
             element={
-              <ProtectedRoute allowedRoles={["Pharmacist"]}>
+              <ProtectedRoute allowedRoles={["Pharmacist", "Admin"]}>
                 <BillingHistory />
               </ProtectedRoute>
             }
@@ -143,7 +170,7 @@ function App() {
           <Route
             path="/manage-medicines"
             element={
-              <ProtectedRoute allowedRoles={["Pharmacist"]}>
+              <ProtectedRoute allowedRoles={["Pharmacist", "Admin"]}>
                 <ManageMedicines />
               </ProtectedRoute>
             }
@@ -151,7 +178,7 @@ function App() {
           <Route
             path="/billing-analysis"
             element={
-              <ProtectedRoute allowedRoles={["Pharmacist"]}>
+              <ProtectedRoute allowedRoles={["Pharmacist", "Admin"]}>
                 <BillingAnalysisReport />
               </ProtectedRoute>
             }
@@ -227,7 +254,7 @@ function App() {
           <Route
             path="/manage-appointments"
             element={
-              <ProtectedRoute allowedRoles={["Receptionist"]}>
+              <ProtectedRoute allowedRoles={["Receptionist", "Admin"]}>
                 <ManageAppointments />
               </ProtectedRoute>
             }
@@ -259,7 +286,9 @@ function App() {
           <Route
             path="/reschedule-appointment"
             element={
-              <ProtectedRoute allowedRoles={["Receptionist", "Patient"]}>
+              <ProtectedRoute
+                allowedRoles={["Receptionist", "Patient", "Admin"]}
+              >
                 {/* Note: RescheduleAppointment is shared but we restrict usage via route paths.
                                 /reschedule is Patient only.
                                 /reschedule-appointment is Receptionist only.
@@ -316,6 +345,7 @@ function App() {
                   "Doctor",
                   "Receptionist",
                   "Pharmacist",
+                  "Admin",
                 ]}
               >
                 <Profile />

@@ -475,7 +475,9 @@ const Profile = () => {
               else if (role === "Doctor") navigate("/doctor-dashboard");
               else if (role === "Receptionist")
                 navigate("/receptionist-dashboard");
-              else if (role === "Pharmacist") navigate("/pharmacist-dashboard");
+              else if (role === "Pharmacist")
+                navigate("/pharmacist-dashboard");
+              else if (role === "Admin") navigate("/admin-dashboard");
               else navigate(-1);
             }}
           >

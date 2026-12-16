@@ -305,11 +305,60 @@ migrationQueries.forEach((q) => {
   });
 });
 
+// Ensure 'Admin' role exists in users.role ENUM and seed a default Admin if none exists
+const ensureAdminRoleAndSeed = () => {
+  db.query(
+    "ALTER TABLE users MODIFY COLUMN role ENUM('Patient', 'Doctor', 'Receptionist', 'Pharmacist', 'Admin') NOT NULL",
+    (alterErr) => {
+      if (alterErr) {
+        console.log("Admin role migration warning:", alterErr.message);
+        return;
+      }
+      db.query(
+        "SELECT id FROM users WHERE role = 'Admin' LIMIT 1",
+        async (selErr, rows) => {
+          if (selErr || (rows && rows.length > 0)) return;
+          try {
+            const hashedPassword = await bcrypt.hash("admin123", 10);
+            db.query(
+              "INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, 'Admin')",
+              ["System Admin", "admin@mediscript.com", hashedPassword],
+              (insErr) => {
+                if (insErr) {
+                  console.log("Admin seed warning:", insErr.message);
+                } else {
+                  console.log(
+                    "✅ Default Admin seeded: admin@mediscript.com / admin123",
+                  );
+                }
+              },
+            );
+          } catch (hashErr) {
+            console.log("Admin seed hash error:", hashErr.message);
+          }
+        },
+      );
+    },
+  );
+};
+
+ensureAdminRoleAndSeed();
+
 /* ============================================================
    REGISTER USER
 ============================================================ */
 app.post("/register", async (req, res) => {
   const { name, email, password, role } = req.body;
+
+  if (role && role !== "Patient") {
+    return res.json({
+      success: false,
+      message:
+        "Only Patients can self-register. Doctor, Receptionist, and Pharmacist accounts must be added by an Admin.",
+    });
+  }
+
+  const assignedRole = "Patient";
 
   try {
     const hashedPassword = await bcrypt.hash(password, 10);
@@ -317,7 +366,7 @@ app.post("/register", async (req, res) => {
     const sql =
       "INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)";
 
-    db.query(sql, [name, email, hashedPassword, role], (err) => {
+    db.query(sql, [name, email, hashedPassword, assignedRole], (err) => {
       if (err) {
         console.log(err);
         return res.json({
@@ -1376,10 +1425,10 @@ app.post("/proposeReschedule", (req, res) => {
   });
 
   // Determine status based on who is initiating
-  const newStatus =
-    role === "Receptionist"
-      ? "Reschedule_Pending_Patient"
-      : "Reschedule_Pending_Receptionist";
+  const isStaff = role === "Receptionist" || role === "Admin";
+  const newStatus = isStaff
+    ? "Reschedule_Pending_Patient"
+    : "Reschedule_Pending_Receptionist";
 
   const sql = `
         UPDATE appointments 
@@ -1430,7 +1479,7 @@ app.post("/acceptReschedule", (req, res) => {
     let updateSql = "";
     let params = [];
 
-    if (role === "Receptionist") {
+    if (role === "Receptionist" || role === "Admin") {
       // Receptionist accepting -> Finalize
       updateSql = `
                 UPDATE appointments 
@@ -1904,6 +1953,68 @@ app.post("/getDashboardStats", (req, res) => {
               billsIssuedToday: bills[0].count,
               todayRevenue: revenue[0].total,
             },
+          });
+        });
+      });
+    });
+  } else if (role === "Admin") {
+    const usersSql = `
+            SELECT
+                COUNT(*) as totalUsers,
+                SUM(CASE WHEN role = 'Patient' THEN 1 ELSE 0 END) as totalPatients,
+                SUM(CASE WHEN role = 'Doctor' THEN 1 ELSE 0 END) as totalDoctors,
+                SUM(CASE WHEN role = 'Receptionist' THEN 1 ELSE 0 END) as totalReceptionists,
+                SUM(CASE WHEN role = 'Pharmacist' THEN 1 ELSE 0 END) as totalPharmacists,
+                SUM(CASE WHEN role = 'Admin' THEN 1 ELSE 0 END) as totalAdmins
+            FROM users
+        `;
+    const apptsSql = `
+            SELECT
+                COUNT(*) as totalAppointments,
+                SUM(CASE WHEN status = 'Pending' THEN 1 ELSE 0 END) as pendingAppointments,
+                SUM(CASE WHEN appointment_date = ? THEN 1 ELSE 0 END) as todayAppointments
+            FROM appointments
+        `;
+    const billsSql = `
+            SELECT
+                COUNT(*) as totalBills,
+                COALESCE(SUM(total_amount), 0) as totalRevenue
+            FROM pharmacy_bills
+        `;
+    const medsSql = `SELECT COUNT(*) as totalMedicines FROM medicines`;
+
+    db.query(usersSql, (err, userRows) => {
+      if (err) return res.json({ success: false });
+
+      db.query(apptsSql, [today], (err, apptRows) => {
+        if (err) return res.json({ success: false });
+
+        db.query(billsSql, (err, billRows) => {
+          if (err) return res.json({ success: false });
+
+          db.query(medsSql, (err, medRows) => {
+            const u = userRows[0] || {};
+            const a = apptRows[0] || {};
+            const b = billRows[0] || {};
+            const m = !err && medRows && medRows[0] ? medRows[0] : {};
+
+            res.json({
+              success: true,
+              stats: {
+                totalUsers: Number(u.totalUsers || 0),
+                totalPatients: Number(u.totalPatients || 0),
+                totalDoctors: Number(u.totalDoctors || 0),
+                totalReceptionists: Number(u.totalReceptionists || 0),
+                totalPharmacists: Number(u.totalPharmacists || 0),
+                totalAdmins: Number(u.totalAdmins || 0),
+                totalAppointments: Number(a.totalAppointments || 0),
+                pendingAppointments: Number(a.pendingAppointments || 0),
+                todayAppointments: Number(a.todayAppointments || 0),
+                totalBills: Number(b.totalBills || 0),
+                totalRevenue: Number(b.totalRevenue || 0),
+                totalMedicines: Number(m.totalMedicines || 0),
+              },
+            });
           });
         });
       });
@@ -2423,9 +2534,9 @@ const checkAndSendReminders = () => {
 
   /* ---- 1-HOUR REMINDER ----
        Find all Confirmed/Pending appointments whose datetime falls
-       between NOW+55min and NOW+70min (gives a comfortable 15-min window
-       regardless of when the 5-min scheduler fires) and that haven't had
-       the 1-hour reminder sent yet.
+       between NOW+45min and NOW+75min (gives a wide 30-min window so
+       the scheduler – now running every 1 minute – never misses an
+       appointment) and that haven't had the 1-hour reminder sent yet.
     */
   const oneHourSql = `
         SELECT
@@ -2441,8 +2552,8 @@ const checkAndSendReminders = () => {
         JOIN users d  ON a.doctor_id  = d.id
         WHERE
             CONCAT(a.appointment_date, ' ', a.appointment_time) BETWEEN
-                DATE_ADD(NOW(), INTERVAL 55 MINUTE) AND
-                DATE_ADD(NOW(), INTERVAL 70 MINUTE)
+                DATE_ADD(NOW(), INTERVAL 30 MINUTE) AND
+                DATE_ADD(NOW(), INTERVAL 75 MINUTE)
             AND a.status IN ('Confirmed', 'Pending')
             AND a.reminder_1hour_sent = 0
     `;
@@ -2500,11 +2611,492 @@ const checkAndSendReminders = () => {
 };
 
 // Run once 30 seconds after server start (gives WhatsApp client time to authenticate)
-// Then repeat every 5 minutes
+// Then repeat every 1 minute so no appointment reminder window is ever missed
 setTimeout(() => {
   checkAndSendReminders();
-  setInterval(checkAndSendReminders, 5 * 60 * 1000);
+  setInterval(checkAndSendReminders, 1 * 60 * 1000);
 }, 30 * 1000);
+
+/* ============================================================
+   ADMIN MANAGEMENT ENDPOINTS
+============================================================ */
+const ALL_VALID_ROLES = [
+  "Patient",
+  "Doctor",
+  "Receptionist",
+  "Pharmacist",
+  "Admin",
+];
+
+const verifyAdmin = (req, res, next) => {
+  const adminId =
+    req.headers["x-admin-id"] || req.query.admin_id || req.body?.admin_id;
+  if (!adminId) {
+    return res
+      .status(403)
+      .json({ success: false, message: "Admin authentication required" });
+  }
+  db.query(
+    "SELECT id FROM users WHERE id = ? AND role = 'Admin' LIMIT 1",
+    [adminId],
+    (err, rows) => {
+      if (err) {
+        return res
+          .status(500)
+          .json({ success: false, message: "Failed to verify admin" });
+      }
+      if (!rows || rows.length === 0) {
+        return res
+          .status(403)
+          .json({ success: false, message: "Admin access denied" });
+      }
+      req.adminId = Number(adminId);
+      next();
+    },
+  );
+};
+
+// GET all users (optional ?role=...&search=...)
+app.get("/admin/users", verifyAdmin, (req, res) => {
+  const { role, search } = req.query;
+  const conditions = [];
+  const params = [];
+
+  if (role && role !== "All") {
+    conditions.push("u.role = ?");
+    params.push(role);
+  }
+  if (search && search.trim()) {
+    conditions.push("(u.name LIKE ? OR u.email LIKE ? OR up.phone LIKE ?)");
+    const term = `%${search.trim()}%`;
+    params.push(term, term, term);
+  }
+
+  const whereClause =
+    conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+
+  const sql = `
+        SELECT
+            u.id,
+            u.name,
+            u.email,
+            u.role,
+            up.phone,
+            up.dob,
+            up.address,
+            up.profile_image,
+            dd.specialization,
+            dd.qualification,
+            dd.experience,
+            dd.consultation_fee,
+            pd.blood_group
+        FROM users u
+        LEFT JOIN user_profile up ON u.id = up.user_id
+        LEFT JOIN doctor_details dd ON u.id = dd.user_id
+        LEFT JOIN patient_details pd ON u.id = pd.user_id
+        ${whereClause}
+        ORDER BY u.id DESC
+    `;
+
+  db.query(sql, params, (err, rows) => {
+    if (err) {
+      console.log("Admin fetch users error:", err);
+      return res.json({ success: false, message: "Error fetching users" });
+    }
+    res.json({ success: true, users: rows });
+  });
+});
+
+// POST create a user (any role, including Admin)
+app.post("/admin/users", verifyAdmin, async (req, res) => {
+  const {
+    name,
+    email,
+    password,
+    role,
+    phone,
+    specialization,
+    qualification,
+    consultation_fee,
+  } = req.body;
+
+  if (!name || !email || !password || !role) {
+    return res.json({
+      success: false,
+      message: "Name, email, password, and role are required",
+    });
+  }
+  if (!ALL_VALID_ROLES.includes(role)) {
+    return res.json({ success: false, message: "Invalid role" });
+  }
+
+  try {
+    const hashedPassword = await bcrypt.hash(password, 10);
+    db.query(
+      "INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)",
+      [name.trim(), email.trim(), hashedPassword, role],
+      (err, result) => {
+        if (err) {
+          console.log("Admin create user error:", err);
+          return res.json({
+            success: false,
+            message:
+              err.code === "ER_DUP_ENTRY"
+                ? "Email is already registered"
+                : "Failed to create user",
+          });
+        }
+
+        const newUserId = result.insertId;
+        const finishResponse = () =>
+          res.json({
+            success: true,
+            message: `${role} account created successfully`,
+            user_id: newUserId,
+          });
+
+        const afterProfile = () => {
+          if (
+            role === "Doctor" &&
+            (specialization || qualification || consultation_fee)
+          ) {
+            db.query(
+              `INSERT INTO doctor_details (user_id, specialization, qualification, consultation_fee)
+               VALUES (?, ?, ?, ?)
+               ON DUPLICATE KEY UPDATE
+                 specialization = VALUES(specialization),
+                 qualification = VALUES(qualification),
+                 consultation_fee = VALUES(consultation_fee)`,
+              [
+                newUserId,
+                specialization || null,
+                qualification || null,
+                consultation_fee ? parseFloat(consultation_fee) : null,
+              ],
+              finishResponse,
+            );
+          } else {
+            finishResponse();
+          }
+        };
+
+        if (phone) {
+          db.query(
+            "INSERT INTO user_profile (user_id, phone) VALUES (?, ?) ON DUPLICATE KEY UPDATE phone = VALUES(phone)",
+            [newUserId, phone.trim()],
+            afterProfile,
+          );
+        } else {
+          afterProfile();
+        }
+      },
+    );
+  } catch (error) {
+    console.log("Admin create user hash error:", error);
+    res.json({ success: false, message: "Failed to create user" });
+  }
+});
+
+// PUT update a user's details / role / optional password reset
+app.put("/admin/users/:id", verifyAdmin, async (req, res) => {
+  const targetId = Number(req.params.id);
+  const {
+    name,
+    email,
+    role,
+    password,
+    phone,
+    specialization,
+    qualification,
+    consultation_fee,
+  } = req.body;
+
+  if (!name || !email || !role) {
+    return res.json({
+      success: false,
+      message: "Name, email, and role are required",
+    });
+  }
+  if (!ALL_VALID_ROLES.includes(role)) {
+    return res.json({ success: false, message: "Invalid role" });
+  }
+  if (targetId === req.adminId && role !== "Admin") {
+    return res.json({
+      success: false,
+      message: "You cannot remove your own Admin role",
+    });
+  }
+
+  try {
+    let updateSql = "UPDATE users SET name = ?, email = ?, role = ? WHERE id = ?";
+    let params = [name.trim(), email.trim(), role, targetId];
+
+    if (password && password.trim()) {
+      const hashedPassword = await bcrypt.hash(password.trim(), 10);
+      updateSql =
+        "UPDATE users SET name = ?, email = ?, role = ?, password = ? WHERE id = ?";
+      params = [name.trim(), email.trim(), role, hashedPassword, targetId];
+    }
+
+    db.query(updateSql, params, (err) => {
+      if (err) {
+        console.log("Admin update user error:", err);
+        return res.json({
+          success: false,
+          message:
+            err.code === "ER_DUP_ENTRY"
+              ? "Email already in use"
+              : "Failed to update user",
+        });
+      }
+
+      const finishUpdate = () =>
+        res.json({ success: true, message: "User updated successfully" });
+
+      const afterProfile = () => {
+        if (role === "Doctor") {
+          db.query(
+            `INSERT INTO doctor_details (user_id, specialization, qualification, consultation_fee)
+             VALUES (?, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE
+               specialization = COALESCE(VALUES(specialization), specialization),
+               qualification = COALESCE(VALUES(qualification), qualification),
+               consultation_fee = COALESCE(VALUES(consultation_fee), consultation_fee)`,
+            [
+              targetId,
+              specialization || null,
+              qualification || null,
+              consultation_fee !== undefined && consultation_fee !== ""
+                ? parseFloat(consultation_fee)
+                : null,
+            ],
+            finishUpdate,
+          );
+        } else {
+          finishUpdate();
+        }
+      };
+
+      if (phone !== undefined) {
+        db.query(
+          "INSERT INTO user_profile (user_id, phone) VALUES (?, ?) ON DUPLICATE KEY UPDATE phone = VALUES(phone)",
+          [targetId, phone ? phone.trim() : null],
+          afterProfile,
+        );
+      } else {
+        afterProfile();
+      }
+    });
+  } catch (error) {
+    console.log("Admin update user error:", error);
+    res.json({ success: false, message: "Failed to update user" });
+  }
+});
+
+// DELETE a user account (cleans up related child records first to satisfy NO ACTION FKs)
+app.delete("/admin/users/:id", verifyAdmin, (req, res) => {
+  const targetId = Number(req.params.id);
+  if (targetId === req.adminId) {
+    return res.json({
+      success: false,
+      message: "You cannot delete your own active Admin account",
+    });
+  }
+
+  const cleanupSteps = [
+    {
+      sql: "DELETE FROM pharmacy_bills WHERE patient_id = ? OR pharmacist_id = ?",
+      params: [targetId, targetId],
+    },
+    {
+      sql: "DELETE FROM reports WHERE patient_id = ? OR doctor_id = ?",
+      params: [targetId, targetId],
+    },
+    {
+      sql: "DELETE FROM prescriptions WHERE patient_id = ? OR doctor_id = ?",
+      params: [targetId, targetId],
+    },
+    {
+      sql: "DELETE FROM patient_queue WHERE patient_id = ? OR doctor_id = ?",
+      params: [targetId, targetId],
+    },
+    {
+      sql: "DELETE FROM appointments WHERE patient_id = ? OR doctor_id = ?",
+      params: [targetId, targetId],
+    },
+    { sql: "DELETE FROM doctor_details WHERE user_id = ?", params: [targetId] },
+    { sql: "DELETE FROM patient_details WHERE user_id = ?", params: [targetId] },
+    {
+      sql: "DELETE FROM pharmacist_details WHERE user_id = ?",
+      params: [targetId],
+    },
+    {
+      sql: "DELETE FROM receptionist_details WHERE user_id = ?",
+      params: [targetId],
+    },
+    { sql: "DELETE FROM user_profile WHERE user_id = ?", params: [targetId] },
+  ];
+
+  const runQuery = (sql, params) =>
+    new Promise((resolve, reject) => {
+      db.query(sql, params, (err, result) => {
+        if (err) return reject(err);
+        resolve(result);
+      });
+    });
+
+  db.beginTransaction(async (txErr) => {
+    if (txErr) {
+      console.log("Admin delete user tx error:", txErr);
+      return res.json({ success: false, message: "Failed to delete user" });
+    }
+
+    try {
+      for (const step of cleanupSteps) {
+        try {
+          await runQuery(step.sql, step.params);
+        } catch (stepErr) {
+          if (stepErr.code !== "ER_NO_SUCH_TABLE") {
+            throw stepErr;
+          }
+        }
+      }
+
+      const result = await runQuery("DELETE FROM users WHERE id = ?", [
+        targetId,
+      ]);
+      if (result.affectedRows === 0) {
+        return db.rollback(() =>
+          res.json({ success: false, message: "User not found" }),
+        );
+      }
+
+      db.commit((commitErr) => {
+        if (commitErr) {
+          console.log("Admin delete user commit error:", commitErr);
+          return db.rollback(() =>
+            res.json({ success: false, message: "Failed to delete user" }),
+          );
+        }
+        res.json({ success: true, message: "User deleted successfully" });
+      });
+    } catch (err) {
+      console.log("Admin delete user error:", err);
+      db.rollback(() =>
+        res.json({
+          success: false,
+          message: err.sqlMessage || "Failed to delete user",
+        }),
+      );
+    }
+  });
+});
+
+// GET system-wide overview & analytics for Admin
+app.get("/admin/overview", verifyAdmin, (req, res) => {
+  const roleBreakdownSql = `
+        SELECT role, COUNT(*) as count FROM users GROUP BY role
+    `;
+  const appointmentStatusSql = `
+        SELECT status, COUNT(*) as count FROM appointments GROUP BY status
+    `;
+  const doctorLoadSql = `
+        SELECT
+            u.id,
+            u.name,
+            COALESCE(dd.specialization, 'General') as specialization,
+            COUNT(a.appointment_id) as total_appointments,
+            SUM(CASE WHEN a.status = 'Completed' THEN 1 ELSE 0 END) as completed_appointments
+        FROM users u
+        LEFT JOIN doctor_details dd ON u.id = dd.user_id
+        LEFT JOIN appointments a ON u.id = a.doctor_id
+        WHERE u.role = 'Doctor'
+        GROUP BY u.id, u.name, dd.specialization
+        ORDER BY total_appointments DESC
+        LIMIT 10
+    `;
+  const countsSql = `
+        SELECT
+            (SELECT COUNT(*) FROM prescriptions) as totalPrescriptions,
+            (SELECT COUNT(*) FROM reports) as totalReports,
+            (SELECT COUNT(*) FROM pharmacy_bills) as totalBills,
+            (SELECT COALESCE(SUM(total_amount), 0) FROM pharmacy_bills) as totalRevenue,
+            (SELECT COUNT(*) FROM medicines) as totalMedicines
+    `;
+  const recentUsersSql = `
+        SELECT id, name, email, role
+        FROM users
+        ORDER BY id DESC
+        LIMIT 8
+    `;
+
+  db.query(roleBreakdownSql, (err, roleRows) => {
+    if (err) return res.json({ success: false });
+
+    db.query(appointmentStatusSql, (err, apptRows) => {
+      if (err) return res.json({ success: false });
+
+      db.query(doctorLoadSql, (err, doctorRows) => {
+        if (err) return res.json({ success: false });
+
+        db.query(countsSql, (err, countRows) => {
+          if (err) return res.json({ success: false });
+
+          db.query(recentUsersSql, (err, recentUsers) => {
+            if (err) return res.json({ success: false });
+
+            res.json({
+              success: true,
+              overview: {
+                usersByRole: roleRows,
+                appointmentsByStatus: apptRows,
+                doctorPerformance: doctorRows,
+                totals: countRows[0] || {},
+                recentUsers,
+              },
+            });
+          });
+        });
+      });
+    });
+  });
+});
+
+// POST override appointment status as Admin
+app.post("/admin/appointments/updateStatus", verifyAdmin, (req, res) => {
+  const { appointment_id, status, rejection_reason } = req.body;
+  const allowedStatuses = ["Pending", "Confirmed", "Completed", "Rejected"];
+
+  if (!appointment_id || !allowedStatuses.includes(status)) {
+    return res.json({
+      success: false,
+      message: "Valid appointment_id and status are required",
+    });
+  }
+
+  const sql =
+    status === "Rejected"
+      ? "UPDATE appointments SET status = ?, rejection_reason = ? WHERE appointment_id = ?"
+      : "UPDATE appointments SET status = ?, rejection_reason = NULL WHERE appointment_id = ?";
+  const params =
+    status === "Rejected"
+      ? [status, rejection_reason || "Rejected by Admin", appointment_id]
+      : [status, appointment_id];
+
+  db.query(sql, params, (err) => {
+    if (err) {
+      console.log("Admin appointment update error:", err);
+      return res.json({
+        success: false,
+        message: "Failed to update appointment status",
+      });
+    }
+    res.json({
+      success: true,
+      message: `Appointment marked as ${status}`,
+    });
+  });
+});
 
 /* ============================================================
    START SERVER

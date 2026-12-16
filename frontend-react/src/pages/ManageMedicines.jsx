@@ -93,7 +93,13 @@ const ManageMedicines = () => {
           <i className="fas fa-capsules"></i> Manage Medicines
         </div>
         <div className="header-actions">
-          <Link to="/pharmacist-dashboard">
+          <Link
+            to={
+              localStorage.getItem("role") === "Admin"
+                ? "/admin-dashboard"
+                : "/pharmacist-dashboard"
+            }
+          >
             <i className="fas fa-arrow-left"></i> Back
           </Link>
         </div>

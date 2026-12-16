@@ -40,7 +40,16 @@ const ReceptionistDashboard = () => {
     <>
       <DashboardHeader title="MediScript — Receptionist Dashboard" />
       <div className="container">
-        <h2 className="welcome">Welcome, {user?.name || "Receptionist"}</h2>
+        <div className="welcome-bar">
+          <div>
+            <h2 className="welcome">
+              Welcome, {user?.name || "Receptionist"}
+            </h2>
+            <p className="welcome-subtitle">
+              Coordinate patient check-ins, registrations, and appointment slots.
+            </p>
+          </div>
+        </div>
 
         {/* Statistics Cards */}
         <div
@@ -193,6 +202,10 @@ const ReceptionistDashboard = () => {
           </div>
         </div>
 
+        <h3 className="section-title">
+          <i className="fas fa-th-large" style={{ color: "#db2777" }}></i>
+          <span>Front Desk Operations</span>
+        </h3>
         <div className="grid">
           <DashboardCard
             icon="fa-user-plus"

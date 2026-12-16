@@ -62,7 +62,13 @@ const BillingHistory = () => {
           <i className="fas fa-history"></i> Billing History
         </div>
         <div className="header-actions">
-          <Link to="/pharmacist-dashboard">
+          <Link
+            to={
+              localStorage.getItem("role") === "Admin"
+                ? "/admin-dashboard"
+                : "/pharmacist-dashboard"
+            }
+          >
             <i className="fas fa-arrow-left"></i> Back
           </Link>
         </div>

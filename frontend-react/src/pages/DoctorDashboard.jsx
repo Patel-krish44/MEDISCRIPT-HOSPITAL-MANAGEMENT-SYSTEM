@@ -40,7 +40,14 @@ const DoctorDashboard = () => {
     <>
       <DashboardHeader title="MediScript — Doctor Dashboard" />
       <div className="container">
-        <h2 className="welcome">Welcome, Dr. {user?.name || "Doctor"}</h2>
+        <div className="welcome-bar">
+          <div>
+            <h2 className="welcome">Welcome, Dr. {user?.name || "Doctor"}</h2>
+            <p className="welcome-subtitle">
+              Review today&apos;s consultation schedule and patient medical history.
+            </p>
+          </div>
+        </div>
 
         {/* Statistics Cards */}
         <div
@@ -193,6 +200,10 @@ const DoctorDashboard = () => {
           </div>
         </div>
 
+        <h3 className="section-title">
+          <i className="fas fa-th-large" style={{ color: "#7c3aed" }}></i>
+          <span>Clinical Workspace</span>
+        </h3>
         <div className="grid">
           <DashboardCard
             icon="fa-calendar-check"

@@ -9,14 +9,14 @@ USE mediscript_db;
 
 -- ============================================================
 -- TABLE: users
--- Stores all user accounts (Patient, Doctor, Receptionist, Pharmacist)
+-- Stores all user accounts (Patient, Doctor, Receptionist, Pharmacist, Admin)
 -- ============================================================
 CREATE TABLE IF NOT EXISTS users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
     email VARCHAR(255) UNIQUE NOT NULL,
     password VARCHAR(255) NOT NULL,
-    role ENUM('Patient', 'Doctor', 'Receptionist', 'Pharmacist') NOT NULL,
+    role ENUM('Patient', 'Doctor', 'Receptionist', 'Pharmacist', 'Admin') NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_email (email),
     INDEX idx_role (role)

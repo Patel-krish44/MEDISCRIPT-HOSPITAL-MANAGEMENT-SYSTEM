@@ -141,12 +141,44 @@ const ManageAppointments = () => {
           <i className="fas fa-calendar-days"></i> Manage Appointments
         </div>
         <div className="header-actions">
-          <Link to="/receptionist-dashboard">
+          <Link
+            to={
+              localStorage.getItem("role") === "Admin"
+                ? "/admin-dashboard"
+                : "/receptionist-dashboard"
+            }
+          >
             <i className="fas fa-arrow-left"></i> Back
           </Link>
         </div>
       </div>
       <div className="container">
+        {!loading && appointments.length > 0 && (
+          <div
+            style={{
+              background: "white",
+              padding: "16px 20px",
+              borderRadius: "14px",
+              boxShadow: "var(--shadow-sm)",
+              border: "1px solid #e2e8f0",
+              marginBottom: "20px",
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              flexWrap: "wrap",
+              gap: "12px",
+            }}
+          >
+            <SearchBar
+              value={searchTerm}
+              onChange={setSearchTerm}
+              placeholder="Search by patient, doctor, date, or status..."
+            />
+            <span style={{ fontSize: "13px", fontWeight: "600", color: "#64748b" }}>
+              Showing {sortedAppointments.length} of {appointments.length} appointments
+            </span>
+          </div>
+        )}
         {loading ? (
           <LoadingSkeleton type="table" />
         ) : (

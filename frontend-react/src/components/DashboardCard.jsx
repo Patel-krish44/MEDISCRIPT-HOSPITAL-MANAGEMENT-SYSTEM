@@ -1,7 +1,6 @@
 /**
  * Component: DashboardCard
- * Description: Renders the DashboardCard UI and handles associated logic.
- * Note: Formatted automatically.
+ * Description: Renders an interactive module card on role dashboards.
  */
 
 import React from "react";
@@ -9,6 +8,9 @@ import { useNavigate } from "react-router-dom";
 
 const DashboardCard = ({ icon, title, description, link, gradient }) => {
   const navigate = useNavigate();
+
+  const accentGradient =
+    gradient || "linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)";
 
   const handleClick = () => {
     if (link) navigate(link);
@@ -20,30 +22,11 @@ const DashboardCard = ({ icon, title, description, link, gradient }) => {
       onClick={handleClick}
       style={{
         cursor: link ? "pointer" : "default",
-        background: "white",
-        padding: "28px",
-        borderRadius: "16px",
-        boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
-        border: "1px solid #f3f4f6",
-        transition: "all 0.3s ease",
-        position: "relative",
-        overflow: "hidden",
-      }}
-      onMouseEnter={(e) => {
-        if (link) {
-          e.currentTarget.style.transform = "translateY(-8px)";
-          e.currentTarget.style.boxShadow =
-            "0 20px 25px -5px rgba(0, 0, 0, 0.15)";
-        }
-      }}
-      onMouseLeave={(e) => {
-        if (link) {
-          e.currentTarget.style.transform = "translateY(0)";
-          e.currentTarget.style.boxShadow = "0 4px 6px -1px rgba(0, 0, 0, 0.1)";
-        }
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
       }}
     >
-      {/* Gradient background accent */}
       <div
         style={{
           position: "absolute",
@@ -51,77 +34,42 @@ const DashboardCard = ({ icon, title, description, link, gradient }) => {
           left: 0,
           right: 0,
           height: "4px",
-          background:
-            gradient || "linear-gradient(90deg, #3b82f6 0%, #8b5cf6 100%)",
-          borderRadius: "16px 16px 0 0",
+          background: accentGradient,
         }}
       ></div>
 
-      <div
-        className="card-icon-wrapper"
-        style={{
-          width: "64px",
-          height: "64px",
-          borderRadius: "16px",
-          background:
-            gradient || "linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          marginBottom: "20px",
-          boxShadow: "0 8px 16px -4px rgba(59, 130, 246, 0.4)",
-        }}
-      >
-        <i
-          className={`fas ${icon}`}
+      <div>
+        <div
+          className="card-icon-wrapper"
           style={{
-            fontSize: "28px",
-            color: "white",
+            background: accentGradient,
           }}
-        ></i>
+        >
+          <i className={`fas ${icon}`}></i>
+        </div>
+
+        <h3>{title}</h3>
+        <p>{description}</p>
       </div>
-
-      <h3
-        style={{
-          margin: "0 0 12px 0",
-          fontSize: "20px",
-          fontWeight: "700",
-          color: "#111827",
-        }}
-      >
-        {title}
-      </h3>
-
-      <p
-        style={{
-          margin: 0,
-          fontSize: "14px",
-          color: "#6b7280",
-          lineHeight: "1.6",
-        }}
-      >
-        {description}
-      </p>
 
       {link && (
         <div
           style={{
-            marginTop: "20px",
+            marginTop: "0.75rem",
+            paddingTop: "0.85rem",
+            borderTop: "1px solid #f1f5f9",
             display: "flex",
             alignItems: "center",
-            gap: "8px",
-            color: "#3b82f6",
+            justifyContent: "space-between",
+            color: "#4f46e5",
             fontWeight: "600",
-            fontSize: "14px",
+            fontSize: "0.875rem",
           }}
         >
-          <span>View Details</span>
+          <span>Open Module</span>
           <i
-            className="fas fa-arrow-right"
-            style={{
-              fontSize: "12px",
-              transition: "transform 0.3s",
-            }}
+            className="fas fa-arrow-right card-arrow"
+            style={{ fontSize: "0.85rem", color: "#4f46e5", margin: 0 }}
           ></i>
         </div>
       )}
